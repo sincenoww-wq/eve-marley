@@ -5,7 +5,7 @@
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
 });
-const CATS = ['Porte-jarretelles', 'Ensembles', 'Soutiens-gorge', 'Bodies', 'Nuisettes', 'Kimonos', 'Culottes', 'Pyjamas'];
+const CATS = ['Le Boudoir', 'Porte-jarretelles', 'Ensembles', 'Soutiens-gorge', 'Bodies', 'Nuisettes', 'Kimonos', 'Culottes', 'Pyjamas'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\\"<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const euros = n => n.toFixed(2).replace('.', ',') + ' €';

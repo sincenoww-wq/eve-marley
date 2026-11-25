@@ -82,6 +82,7 @@ def nav(current=''):
   {LOGO}
   <nav aria-label="Navigation principale"><ul>
     {a('/boutique/','Boutique','boutique',True) if PRODUCTS_DATA else a('/#collection','Collection','collection')}
+    {a('/boudoir/','Le Boudoir','boudoir',True)}
     {a('/#maison','La Maison','maison')}
     {a('/journal/','Journal','journal')}
     {a('/#liste',"Liste d'attente",'liste')}
@@ -377,6 +378,16 @@ def home():
   </div>
 </section>
 
+<section class="bd-teaser" aria-labelledby="bdt-t">
+  <div class="bdt-imgs" aria-hidden="true">{''.join(f'<img src="{e(p["images"][0])}" alt="" loading="lazy" referrerpolicy="no-referrer">' for p in BOUDOIR_DATA[:5])}</div>
+  <div class="bdt-in">
+    <p class="bd-k">Collection privée · 18+</p>
+    <h2 id="bdt-t">Le <em>Boudoir</em></h2>
+    <p>Jarretelles, corsets et transparences. Derrière le rideau de velours, la collection la plus audacieuse de la maison.</p>
+    <a class="btn solid" href="/boudoir/">Entrer dans le Boudoir</a>
+  </div>
+</section>
+
 {dressing_html()}
 <section class="sec" id="maison" aria-labelledby="maison-t" style="padding-top:20px">
   <div class="wrap mood">
@@ -578,6 +589,8 @@ import math
 PRODUCTS_DATA = json.load(open(os.path.join(os.path.dirname(__file__), 'products.json'), encoding='utf-8'))
 SHOP_CATS = ['Porte-jarretelles', 'Ensembles', 'Soutiens-gorge', 'Bodies', 'Nuisettes', 'Kimonos', 'Culottes', 'Pyjamas']
 COEF = 2.5
+BOUDOIR_DATA = json.load(open(os.path.join(os.path.dirname(__file__), 'boudoir.json'), encoding='utf-8'))
+BOUDOIR_SUBS = ['Jarretelles', 'Corsets', 'Parures', 'Nuits']
 PRODUCTS_DATA.sort(key=lambda p: SHOP_CATS.index(p['cat']) if p['cat'] in SHOP_CATS else 99)
 
 def sell_price(cost):
@@ -626,8 +639,10 @@ def product_page(pr):
     colors = ''.join(f'<label class="chip"><input type="radio" name="couleur" value="{e(c)}"{" checked" if i == 0 else ""}><span>{e(c)}</span></label>' for i, c in enumerate(pr.get('colors', [])))
     sizes = ''.join(f'<label class="chip"><input type="radio" name="taille" value="{e(t)}"><span>{e(t)}</span></label>' for t in pr.get('sizes', []))
     details = ''.join(f'<li>{e(d)}</li>' for d in pr.get('details', []))
-    rel = [x for x in PRODUCTS_DATA if x['cat'] == pr['cat'] and x['slug'] != pr['slug']][:3]
-    rel_html = ''.join(product_card(x) for x in rel)
+    bd = pr.get('boudoir')
+    pool = [x for x in BOUDOIR_DATA if x.get('sub') == pr.get('sub')] if bd else PRODUCTS_DATA
+    rel = [x for x in pool if x['cat'] == pr['cat'] and x['slug'] != pr['slug']][:3]
+    rel_html = ''.join(bd_card(x, k) for k, x in enumerate(rel)) if bd else ''.join(product_card(x) for x in rel)
     ld = [{"@context": "https://schema.org", "@type": "Product", "name": pr['name'], "image": imgs, "description": pr['desc'],
            "brand": {"@type": "Brand", "name": BRAND}, "category": pr['cat'],
            "offers": {"@type": "Offer", "price": f"{price:.2f}", "priceCurrency": "EUR", "availability": "https://schema.org/PreOrder", "url": SITE + path}},
@@ -635,18 +650,19 @@ def product_page(pr):
               {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Boutique", "item": SITE + "/boutique/"},
               {"@type": "ListItem", "position": 3, "name": pr['name'], "item": SITE + path}]}]
-    body = f"""<body class="page">
-{nav('boutique')}
-<main id="contenu" class="light">
+    body = f"""<body class="page{' bd-page' if bd else ''}">
+{nav('boudoir' if bd else 'boutique')}
+{AGE_GATE if bd else ''}
+<main id="contenu" class="{'bd-main' if bd else 'light'}">
 <div class="wrap">
-  <p class="crumbs"><a href="/">Accueil</a> / <a href="/boutique/">Boutique</a> / {e(pr['cat'])}</p>
+  <p class="crumbs"><a href="/">Accueil</a> / {'<a href="/boudoir/">Le Boudoir</a> / ' + e(pr.get('sub','')) if bd else '<a href="/boutique/">Boutique</a> / ' + e(pr['cat'])}</p>
   <div class="pdp">
     <div class="pdp-gallery">
       <div class="pdp-main"><img src="{e(imgs[0])}" alt="{e(pr['name'])}" referrerpolicy="no-referrer"></div>
       <div class="pdp-thumbs">{thumbs}</div>
     </div>
     <div class="pdp-info">
-      <div class="eyebrow">{e(pr['cat'])}</div>
+      <div class="eyebrow">{'Le Boudoir · ' + e(pr.get('sub','')) if bd else e(pr['cat'])}</div>
       <h1>{e(pr['name'])}</h1>
       <p class="pdp-price">{euros(price)}</p>
       <p class="pdp-desc">{e(pr['desc'])}</p>
@@ -672,6 +688,69 @@ def product_page(pr):
 """
     write(f"produit/{pr['slug']}/index.html", head(f"{pr['name']} · {euros(price)} | {BRAND}", pr['desc'][:155], path, img=imgs[0], kind='product', extra_ld=ld) + body + footer())
 
+AGE_GATE = """<div class="agegate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="ag-t" hidden>
+  <div class="ag-box">
+    <img src="/img/logo-mono.webp" alt="" width="271" height="546">
+    <p class="ag-k">Le Boudoir</p>
+    <h2 id="ag-t">Réservé aux adultes</h2>
+    <p>Cette collection présente de la lingerie de séduction portée. Vous devez avoir 18 ans ou plus pour entrer.</p>
+    <div class="ag-btns"><button class="btn solid" type="button" id="ag-yes">J'ai 18 ans ou plus, entrer</button><a class="btn ghost" href="/">Quitter</a></div>
+  </div>
+</div>"""
+
+def bd_card(pr, i):
+    price = euros(sell_price(pr['cost']))
+    im = pr['images']; alt = im[1] if len(im) > 1 else im[0]
+    return f"""<a class="bd-card" href="/produit/{pr['slug']}/" data-sub="{e(pr.get('sub',''))}" style="--i:{i % 6}">
+  <span class="bd-ph"><img src="{e(im[0])}" alt="{e(pr['name'])}" loading="lazy" referrerpolicy="no-referrer"><img class="bd-alt" src="{e(alt)}" alt="" loading="lazy" referrerpolicy="no-referrer"><i class="bd-frame" aria-hidden="true"></i></span>
+  <span class="bd-meta"><small>{e(pr.get('sub',''))}</small><b>{e(pr['name'])}</b><em>{price}</em></span>
+</a>"""
+
+def boudoir():
+    if not BOUDOIR_DATA: return
+    subs = [c for c in BOUDOIR_SUBS if any(p.get('sub') == c for p in BOUDOIR_DATA)]
+    chips = '<button type="button" data-sub="all" aria-pressed="true">Tout <sup>' + str(len(BOUDOIR_DATA)) + '</sup></button>' + ''.join(
+        f'<button type="button" data-sub="{e(c)}" aria-pressed="false">{e(c)} <sup>{sum(1 for p in BOUDOIR_DATA if p.get("sub") == c)}</sup></button>' for c in subs)
+    order = sorted(BOUDOIR_DATA, key=lambda p: BOUDOIR_SUBS.index(p['sub']))
+    cards = ''.join(bd_card(p, k) for k, p in enumerate(order))
+    words = ['Désir', 'Dentelle', 'Transparence', 'Jarretelles', 'Satin', 'Corsets', 'Minuit']
+    mq = ''.join(f'<span>{w}</span><i>✦</i>' for w in words) * 2
+    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": f"Le Boudoir · {BRAND}", "url": SITE + "/boudoir/"}]
+    body = f"""<body class="page bd-page">
+{nav('boudoir')}
+{AGE_GATE}
+<main id="contenu" class="bd-main">
+  <section class="bd-hero" aria-labelledby="bd-t">
+    <div class="bd-curtain l" aria-hidden="true"></div><div class="bd-curtain r" aria-hidden="true"></div>
+    <div class="bd-spot" aria-hidden="true"></div>
+    <div class="bd-hero-in">
+      <p class="bd-k">Eve Marly · Collection privée</p>
+      <h1 id="bd-t"><span>Le</span> <em>Boudoir</em></h1>
+      <p class="bd-lead">Jarretelles, corsets, dentelles à cils et voiles transparents. Une collection pensée pour le désir, la confiance et les soirs qui ne regardent que vous.</p>
+      <a class="bd-scroll" href="#bd-coll">Entrer <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="bd-18" aria-hidden="true">18+</p>
+  </section>
+  <div class="bd-mq" aria-hidden="true"><div>{mq}</div></div>
+  <section class="bd-coll" id="bd-coll" aria-labelledby="bd-c">
+    <div class="wrap">
+      <div class="bd-head"><h2 id="bd-c">La collection <em>privée</em></h2>
+        <div class="bd-chips" role="group" aria-label="Filtrer le Boudoir">{chips}</div></div>
+      <div class="bd-grid">{cards}</div>
+    </div>
+  </section>
+  <section class="bd-quote" aria-label="Manifeste">
+    <p>« La séduction ne se montre pas,<br><em>elle se devine.</em> »</p>
+    <a class="btn" href="/boutique/">Voir toute la boutique</a>
+  </section>
+</main>
+"""
+    write('boudoir/index.html', head(f'Le Boudoir · Lingerie de séduction, jarretelles et corsets | {BRAND}',
+        'Le Boudoir Eve Marly : parures à jarretelles, corsets, dentelles à cils et nuisettes de séduction. Collection réservée aux adultes. Livraison offerte et discrète.',
+        '/boudoir/', extra_ld=ld) + body + footer())
+    for p in BOUDOIR_DATA: product_page(p)
+
+
 def dynamic_files():
     """Fichiers lus par le Worker et l'administration : modèle de fiche produit et catalogue."""
     import re, shutil
@@ -688,8 +767,8 @@ def dynamic_files():
     h = re.sub(r'<details open><summary>Détails</summary>.*?</details>', '%%DETAILS%%', h, flags=re.S)
     for k in ('THUMBS', 'COLORS', 'SIZES', 'DETAILS', 'PRICE', 'NAME', 'IMG0'): assert f'%%{k}%%' in h, k
     write('assets/fiche-modele.txt', h)
-    cat = [dict(slug=p['slug'], name=p['name'], cat=p['cat'], price=sell_price(p['cost']), img=p['images'][0]) for p in PRODUCTS_DATA]
-    write('assets/catalogue.json', json.dumps(dict(cats=SHOP_CATS, products=cat), ensure_ascii=False))
+    cat = [dict(slug=p['slug'], name=p['name'], cat=p['cat'], price=sell_price(p['cost']), img=p['images'][0]) for p in PRODUCTS_DATA + BOUDOIR_DATA]
+    write('assets/catalogue.json', json.dumps(dict(cats=SHOP_CATS + ['Le Boudoir'], products=cat), ensure_ascii=False))
 
 
 def seo_files():
@@ -697,6 +776,8 @@ def seo_files():
     urls += [(f"/journal/{a['slug']}/", '0.7', 'monthly') for a in ARTICLES]
     if PRODUCTS_DATA:
         urls += [('/boutique/', '0.9', 'daily')] + [(f"/produit/{p['slug']}/", '0.8', 'weekly') for p in PRODUCTS_DATA]
+    if BOUDOIR_DATA:
+        urls += [('/boudoir/', '0.8', 'weekly')] + [(f"/produit/{p['slug']}/", '0.6', 'weekly') for p in BOUDOIR_DATA]
     urls += [('/mentions-legales/', '0.2', 'yearly'), ('/confidentialite/', '0.2', 'yearly'), ('/cgv/', '0.2', 'yearly')]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u, p, c in urls:
@@ -707,5 +788,5 @@ def seo_files():
 if __name__ == '__main__':
     home(); journal()
     for a in ARTICLES: article(a)
-    shop(); dynamic_files(); legal(); seo_files()
+    shop(); boudoir(); dynamic_files(); legal(); seo_files()
     print('OK', FRAMES, 'images du film,', len(ARTICLES), 'articles')

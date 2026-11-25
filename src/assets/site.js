@@ -280,7 +280,7 @@ if(reduce){ draw(N-1); } else { requestAnimationFrame(tick); }
     var heads = document.querySelectorAll('main h1, main h2');
     var hio = new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); hio.unobserve(en.target); } }); }, {threshold:.2});
     Array.prototype.forEach.call(heads, function(h){
-      if(h.closest('.scene') || h.closest('.prose') || h.closest('.article')) return;
+      if(h.closest('.scene') || h.closest('.bd-hero') || h.closest('.bd-teaser') || h.closest('.prose') || h.closest('.article')) return;
       k = 0; split(h); h.classList.add('sw'); hio.observe(h);
     });
   }
@@ -290,7 +290,7 @@ if(reduce){ draw(N-1); } else { requestAnimationFrame(tick); }
     cur = document.createElement('div'); cur.className = 'cur'; cur.setAttribute('aria-hidden','true'); cur.innerHTML = '<span>Voir</span>'; document.body.appendChild(cur);
     window.addEventListener('pointermove', function(e){ cx = e.clientX; cy = e.clientY; cur.classList.add('on'); }, {passive:true});
     document.addEventListener('pointerover', function(e){
-      var t = e.target.closest ? e.target.closest('.fr,.card,.post,.cat-t,.panel-end') : null;
+      var t = e.target.closest ? e.target.closest('.fr,.card,.post,.cat-t,.panel-end,.bd-card') : null;
       cur.classList.toggle('big', !!t);
       var l = !t && e.target.closest ? e.target.closest('a,button') : null;
       cur.classList.toggle('lnk', !!l);
@@ -406,4 +406,43 @@ if(reduce){ draw(N-1); } else { requestAnimationFrame(tick); }
       }
     });
   }).catch(function(){});
+})();
+
+/* Le Boudoir : porte d'âge, rideau, projecteur, filtres, révélations */
+(function(){
+  var page = document.body.classList.contains('bd-page'); if(!page) return;
+  var html = document.documentElement, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var gate = document.getElementById('agegate'), ok = false;
+  try{ ok = localStorage.getItem('em-18') === '1'; }catch(e){}
+  function open(){ setTimeout(function(){ html.classList.add('bd-open'); }, reduce ? 0 : 250); }
+  if(gate && !ok){
+    gate.hidden = false; html.classList.add('bd-lock');
+    var yes = document.getElementById('ag-yes'); if(yes){ yes.focus(); yes.addEventListener('click', function(){
+      try{ localStorage.setItem('em-18', '1'); }catch(e){}
+      gate.classList.add('out'); html.classList.remove('bd-lock'); open();
+      setTimeout(function(){ gate.hidden = true; }, 750);
+    }); }
+  } else open();
+  // projecteur qui suit le pointeur
+  var hero = document.querySelector('.bd-hero');
+  if(hero && !reduce){
+    hero.addEventListener('pointermove', function(e){ var r = hero.getBoundingClientRect(); hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); hero.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); });
+    var inner = hero.querySelector('.bd-hero-in');
+    window.addEventListener('scroll', function(){ var y = window.scrollY; if(y < window.innerHeight && inner && html.classList.contains('bd-open')){ inner.style.transform = 'translateY(' + (y * .35).toFixed(1) + 'px)'; inner.style.opacity = Math.max(0, 1 - y / (window.innerHeight * .8)).toFixed(3); } }, {passive:true});
+  }
+  // révélation des cartes
+  var grids = document.querySelectorAll('.bd-grid, .bd-main .related'), cards = document.querySelectorAll('.bd-card');
+  if(!reduce && 'IntersectionObserver' in window){
+    Array.prototype.forEach.call(grids, function(g){ g.classList.add('bd-anim'); });
+    var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } }); }, {rootMargin:'0px 0px -12% 0px'});
+    Array.prototype.forEach.call(cards, function(c){ io.observe(c); });
+  }
+  // filtres
+  var grid = document.querySelector('.bd-grid'), chips = document.querySelectorAll('.bd-chips button');
+  Array.prototype.forEach.call(chips, function(b){ b.addEventListener('click', function(){
+    var s = b.getAttribute('data-sub'), j = 0;
+    Array.prototype.forEach.call(chips, function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    grid.classList.toggle('filtered', s !== 'all'); grid.classList.remove('swap'); void grid.offsetWidth; grid.classList.add('swap');
+    Array.prototype.forEach.call(grid.querySelectorAll('.bd-card'), function(c){ var show = s === 'all' || c.getAttribute('data-sub') === s; c.hidden = !show; if(show){ c.classList.add('in'); c.style.setProperty('--j', j++); } });
+  }); });
 })();
