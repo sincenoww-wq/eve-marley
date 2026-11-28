@@ -251,39 +251,18 @@ def dressing_html():
     for n, (cat, style, mat, line) in enumerate(ROOMS, 1):
         prods = [x for x in P if x['cat'] == cat]
         if not prods: continue
-        lay = LAYOUTS[cat]
         rid = room_id(cat)
-        head = f'<div class="panel-t"><div class="eyebrow">Salon {n:02d} · {e(mat)}</div><h2 id="{rid}-t">{e(cat)}</h2><p>{e(line)}</p><a class="btn" href="/boutique/#{e(cat)}">Voir les {len(prods)} pièces</a><span class="hint" aria-hidden="true">{HINTS[lay]}</span></div>'
-        if lay == 'gal':
-            inner = f"""<div class="track">{head}
-      {''.join(frame(pr, i) for i, pr in enumerate(prods))}
-      <a class="panel-end" href="/boutique/#{e(cat)}"><span>Tout le salon<br><em>{e(cat)}</em></span></a>
-    </div>
-    <div class="room-bar" aria-hidden="true"><b></b></div>"""
-        elif lay == 'fan':
-            inner = f"""<div class="wrap stage-head">{head}</div>
-    <div class="fan" data-n="{len(prods)}">{''.join(frame(pr, i) for i, pr in enumerate(prods))}</div>
-    <div class="room-bar" aria-hidden="true"><b></b></div>"""
-        elif lay == 'ring':
-            lst = list(prods)
-            while len(lst) < 7: lst += prods
-            lst = lst[:10]
-            items = ''.join(frame(pr, i, f';--a:{i * 360 / len(lst):.3f}deg') for i, pr in enumerate(lst))
-            inner = f"""<div class="wrap stage-head">{head}</div>
-    <div class="ring-scene"><div class="ring" data-n="{len(lst)}">{items}</div></div>
-    <div class="room-bar" aria-hidden="true"><b></b></div>"""
-        elif lay == 'mos':
-            inner = f"""<div class="wrap mos-wrap">{head}<div class="mos">{''.join(frame(pr, i) for i, pr in enumerate(prods))}</div></div>"""
-        else:
-            cols = [[], [], []]
-            for i, pr in enumerate(prods): cols[i % 3].append(frame(pr, i))
-            inner = f"""<div class="wrap cols-wrap">{head}<div class="cols">{''.join('<div class="col">' + ''.join(c) + '</div>' for c in cols)}</div></div>"""
-        rooms += f"""<section class="room l-{lay}" id="{rid}" data-style="{style}" data-lay="{lay}" aria-labelledby="{rid}-t">
-  <div class="room-pin">
-    <div class="room-deco" aria-hidden="true"></div>
-    <div class="room-word" aria-hidden="true">{e(cat)}</div>
-    {inner}
+        show = prods[:12]
+        cards = ''.join(frame(pr, i) for i, pr in enumerate(show))
+        rooms += f"""<section class="room l-row" id="{rid}" data-lay="row" aria-labelledby="{rid}-t">
+  <div class="wrap row-head">
+    <div><div class="eyebrow">Salon {n:02d}</div><h2 id="{rid}-t">{e(cat)}</h2><p>{e(line)}</p></div>
+    <div class="row-ctl"><button type="button" class="row-btn" data-dir="-1" aria-label="Pièces précédentes">←</button><button type="button" class="row-btn" data-dir="1" aria-label="Pièces suivantes">→</button><a class="btn" href="/boutique/#{e(cat)}">Voir les {len(prods)} pièces</a></div>
   </div>
+  <div class="rtrack" tabindex="0" aria-label="{e(cat)} : défilement horizontal">{cards}
+    <a class="row-end" href="/boutique/#{e(cat)}"><span>Tout le salon<br><em>{e(cat)}</em><small>{len(prods)} pièces</small></span></a>
+  </div>
+  <div class="wrap"><div class="row-bar" aria-hidden="true"><b></b></div></div>
 </section>
 """
         chips += f'<li><a href="#{rid}">{e(cat)}</a></li>'
@@ -293,7 +272,7 @@ def dressing_html():
   <div class="wrap">
     <div class="eyebrow">Les collections</div>
     <h2 id="dr-t">Les collections, <em>salon par salon.</em></h2>
-    <p>Un salon par collection, chacun sa mise en scène. Faites défiler, cliquez sur une pièce pour ouvrir sa fiche.</p>
+    <p>Un salon par collection. Faites glisser les pièces, cliquez pour ouvrir la fiche.</p>
     <ul class="dress-chips">{chips}</ul>
   </div>
 </section>

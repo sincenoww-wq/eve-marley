@@ -459,3 +459,18 @@ if(reduce){ draw(N-1); } else { requestAnimationFrame(tick); }
     Array.prototype.forEach.call(grid.querySelectorAll('.bd-card'), function(c){ var show = s === 'all' || c.getAttribute('data-sub') === s; c.hidden = !show; if(show){ c.classList.add('in'); c.style.setProperty('--j', j++); } });
   }); });
 })();
+
+/* Salons unifiés : défilement horizontal, flèches, barre de progression */
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.l-row'), function(room){
+    var tr = room.querySelector('.rtrack'), bar = room.querySelector('.row-bar b'), raf = 0;
+    if(!tr) return;
+    function upd(){ raf = 0; var mx = tr.scrollWidth - tr.clientWidth, p = mx > 0 ? tr.scrollLeft / mx : 1;
+      if(bar) bar.style.transform = 'scaleX(' + Math.max(.06, p).toFixed(3) + ')';
+      var bs = room.querySelectorAll('.row-btn'); if(bs.length){ bs[0].disabled = tr.scrollLeft < 4; bs[1].disabled = tr.scrollLeft > mx - 4; } }
+    tr.addEventListener('scroll', function(){ if(!raf) raf = requestAnimationFrame(upd); }, {passive:true});
+    Array.prototype.forEach.call(room.querySelectorAll('.row-btn'), function(b){ b.addEventListener('click', function(){
+      tr.scrollBy({left: Number(b.getAttribute('data-dir')) * tr.clientWidth * .8, behavior: 'smooth'}); }); });
+    upd(); window.addEventListener('resize', upd); window.addEventListener('load', upd);
+  });
+})();
