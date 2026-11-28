@@ -350,6 +350,19 @@ if(reduce){ draw(N-1); } else { requestAnimationFrame(tick); }
       t.setAttribute('aria-current','true');
     });
   });
+  /* variante choisie : sa photo passe en grand */
+  var pre = {};
+  document.querySelectorAll('input[name="couleur"][data-img]').forEach(function(r){
+    var src = r.getAttribute('data-img');
+    r.closest('label').addEventListener('pointerenter', function(){ if(!pre[src]){ pre[src] = new Image(); pre[src].referrerPolicy = 'no-referrer'; pre[src].src = src; } });
+    r.addEventListener('change', function(){
+      if(!r.checked) return;
+      main.classList.add('swap');
+      setTimeout(function(){ main.src = src; main.classList.remove('swap'); }, 160);
+      var hit = null; thumbs.forEach(function(x){ x.removeAttribute('aria-current'); if(x.getAttribute('data-src') === src) hit = x; });
+      if(hit) hit.setAttribute('aria-current','true');
+    });
+  });
 })();
 /* Boutique : filtres */
 (function(){

@@ -921,3 +921,10 @@ html.bd-open .bd-hero-in{opacity:1;transform:none}
 .nav ul a{white-space:nowrap}
 @media (max-width:820px){.nav ul{gap:14px}.nav ul a{font-size:10.5px;letter-spacing:.14em}}
 @media (max-width:420px){.logo .sub{display:none}.logo .nom{height:11px}}
+
+/* Variantes avec photo */
+.chip.has-sw span{display:inline-flex;align-items:center;gap:8px;padding-left:5px}
+.chip .sw{width:26px;height:26px;border-radius:50%;background:#fff center/cover no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:0 0 auto}
+.chip input:checked + span .sw{box-shadow:0 0 0 2px var(--champagne)}
+.pdp-main img{transition:opacity .16s ease}
+.pdp-main img.swap{opacity:0}

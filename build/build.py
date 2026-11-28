@@ -590,7 +590,7 @@ PRODUCTS_DATA = json.load(open(os.path.join(os.path.dirname(__file__), 'products
 SHOP_CATS = ['Porte-jarretelles', 'Ensembles', 'Soutiens-gorge', 'Bodies', 'Nuisettes', 'Kimonos', 'Culottes', 'Pyjamas']
 COEF = 2.5
 BOUDOIR_DATA = json.load(open(os.path.join(os.path.dirname(__file__), 'boudoir.json'), encoding='utf-8'))
-BOUDOIR_SUBS = ['Jarretelles', 'Corsets', 'Parures', 'Nuits']
+BOUDOIR_SUBS = ['Jarretelles', 'Corsets', 'Bodies', 'Transparences', 'Nuits', 'Accessoires']
 PRODUCTS_DATA.sort(key=lambda p: SHOP_CATS.index(p['cat']) if p['cat'] in SHOP_CATS else 99)
 
 def sell_price(cost):
@@ -636,7 +636,12 @@ def product_page(pr):
     price = sell_price(pr['cost'])
     imgs = pr['images']
     thumbs = ''.join(f'<button type="button" class="thumb" data-src="{e(u)}" aria-label="Photo {i+1}"><img src="{e(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>' for i, u in enumerate(imgs))
-    colors = ''.join(f'<label class="chip"><input type="radio" name="couleur" value="{e(c)}"{" checked" if i == 0 else ""}><span>{e(c)}</span></label>' for i, c in enumerate(pr.get('colors', [])))
+    def chip(i, c):
+        n, im = (c, '') if isinstance(c, str) else (c['n'], c.get('img', ''))
+        sw = f'<i class="sw" style="background-image:url({e(im)}_220x220.jpg)" aria-hidden="true"></i>' if im else ''
+        di = f' data-img="{e(im)}"' if im else ''
+        return f'<label class="chip{" has-sw" if im else ""}"><input type="radio" name="couleur" value="{e(n)}"{di}{" checked" if i == 0 else ""}><span>{sw}{e(n)}</span></label>'
+    colors = ''.join(chip(i, c) for i, c in enumerate(pr.get('colors', [])))
     sizes = ''.join(f'<label class="chip"><input type="radio" name="taille" value="{e(t)}"><span>{e(t)}</span></label>' for t in pr.get('sizes', []))
     details = ''.join(f'<li>{e(d)}</li>' for d in pr.get('details', []))
     bd = pr.get('boudoir')
@@ -711,7 +716,7 @@ def boudoir():
     subs = [c for c in BOUDOIR_SUBS if any(p.get('sub') == c for p in BOUDOIR_DATA)]
     chips = '<button type="button" data-sub="all" aria-pressed="true">Tout <sup>' + str(len(BOUDOIR_DATA)) + '</sup></button>' + ''.join(
         f'<button type="button" data-sub="{e(c)}" aria-pressed="false">{e(c)} <sup>{sum(1 for p in BOUDOIR_DATA if p.get("sub") == c)}</sup></button>' for c in subs)
-    order = sorted(BOUDOIR_DATA, key=lambda p: BOUDOIR_SUBS.index(p['sub']))
+    order = sorted(BOUDOIR_DATA, key=lambda p: BOUDOIR_SUBS.index(p['sub']) if p['sub'] in BOUDOIR_SUBS else 99)
     cards = ''.join(bd_card(p, k) for k, p in enumerate(order))
     words = ['Désir', 'Dentelle', 'Transparence', 'Jarretelles', 'Satin', 'Corsets', 'Minuit']
     mq = ''.join(f'<span>{w}</span><i>✦</i>' for w in words) * 2
