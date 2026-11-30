@@ -87,7 +87,23 @@ def nav(current=''):
     {a('/journal/','Journal','journal')}
     {a('/#liste',"Liste d'attente",'liste')}
   </ul></nav>
+  <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span></button>
 </header>
+<div class="mmenu" id="mmenu" hidden>
+  <nav aria-label="Menu mobile"><ol>
+    <li><a href="/boutique/"{' aria-current="page"' if current == 'boutique' else ''}><small>01</small>Boutique</a></li>
+    <li><a href="/boudoir/"{' aria-current="page"' if current == 'boudoir' else ''}><small>02</small>Le Boudoir</a></li>
+    <li><a href="/#collection"><small>03</small>Les salons</a></li>
+    <li><a href="/#maison"><small>04</small>La Maison</a></li>
+    <li><a href="/journal/"{' aria-current="page"' if current == 'journal' else ''}><small>05</small>Journal</a></li>
+    <li><a href="/#liste"><small>06</small>Liste d'attente</a></li>
+  </ol></nav>
+  <div class="mm-foot">
+    <div class="mm-cats">{''.join(f'<a href="/boutique/#{e(c)}">{e(c)}</a>' for c in SHOP_CATS)}</div>
+    <div class="mm-soc">{''.join(f'<a href="{h}" rel="noopener" aria-label="{BRAND} sur {n}"><i class="fa-brands {ic}" aria-hidden="true"></i></a>' for n, h, ic in SOCIAL)}</div>
+    <p>Livraison offerte · Colis discret · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+  </div>
+</div>
 """
 
 LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'

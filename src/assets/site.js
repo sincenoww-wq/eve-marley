@@ -474,3 +474,19 @@ if(reduce){ draw(N-1); } else { requestAnimationFrame(tick); }
     upd(); window.addEventListener('resize', upd); window.addEventListener('load', upd);
   });
 })();
+
+/* Menu mobile */
+(function(){
+  var b = document.querySelector('.burger'), m = document.getElementById('mmenu'); if(!b || !m) return;
+  var html = document.documentElement;
+  function set(open){
+    html.classList.toggle('menu-open', open); b.setAttribute('aria-expanded', String(open));
+    b.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu'); m.hidden = !open && false;
+    if(open){ var f = m.querySelector('a'); if(f) setTimeout(function(){ f.focus({preventScroll:true}); }, 300); } else b.focus({preventScroll:true});
+  }
+  m.hidden = false;
+  b.addEventListener('click', function(){ set(!html.classList.contains('menu-open')); });
+  m.addEventListener('click', function(e){ if(e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && html.classList.contains('menu-open')) set(false); });
+  window.addEventListener('resize', function(){ if(window.innerWidth > 820 && html.classList.contains('menu-open')) set(false); });
+})();
