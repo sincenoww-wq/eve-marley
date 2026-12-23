@@ -231,7 +231,7 @@ def boudoir():
 {nav('boudoir')}
 {AGE_GATE}
 <main id="contenu">
-  <section class="alcove"><picture><source media="(max-width:760px)" srcset="/img/maison/boudoir-m.webp"><img src="/img/maison/boudoir.webp" alt="Une femme aux cheveux acajou, en guêpière de dentelle noire, bas et peignoir de satin ouvert, près d’un rideau de velours bordeaux" width="2200" height="1228" fetchpriority="high"></picture>
+  <section class="alcove"><picture><source media="(max-width:760px)" srcset="/img/maison/boudoir-brune-m.webp"><img src="/img/maison/boudoir-brune.webp" alt="Une femme aux longs cheveux noirs, en satin noir et dentelle" width="2200" height="1228" fetchpriority="high"></picture>
     <div><h1>Le Boudoir</h1><p>Jarretelles, corsets, tulle brodé et dentelle transparente. Ici, tout se devine et presque tout se voit.</p></div></section>
   <div class="barre"><nav class="rail" aria-label="Collections du Boudoir">{ray}</nav>{outils(BOUDOIR, False)}</div>
   {secs}
@@ -353,8 +353,8 @@ def home():
 <main id="contenu">
 <section class="jn" aria-label="Du jour à la nuit">
   <h1 class="sr">Eve Marly, lingerie du jour à la nuit</h1>
-  <div class="jn-c jn-j"><picture><source media="(max-width:760px)" srcset="/img/maison/jour-m.webp"><img src="/img/maison/jour.webp" alt="Une femme blonde aux cheveux crantés, en nuisette et kimono de satin ivoire, devant des voilages blancs" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
-  <div class="jn-c jn-n"><picture><source media="(max-width:760px)" srcset="/img/maison/nuit-m.webp"><img src="/img/maison/nuit.webp" alt="Une femme aux cheveux acajou, en satin bordeaux, près d’un rideau de velours" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
+  <div class="jn-c jn-j"><picture><source media="(max-width:760px)" srcset="/img/maison/champagne-m.webp"><img src="/img/maison/champagne.webp" alt="Une femme aux longs cheveux châtains et aux yeux clairs, en satin champagne" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
+  <div class="jn-c jn-n"><picture><source media="(max-width:760px)" srcset="/img/maison/dentelle-noire-m.webp"><img src="/img/maison/dentelle-noire.webp" alt="Une femme aux cheveux bruns ondulés, en satin noir et dentelle, à la lueur des bougies" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
   <i class="jn-f" aria-hidden="true"></i>
   <a class="jn-l j" href="/boutique/"><span class="cle"><em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2.600M12 18.900v2.600M2.500 12h2.600M18.900 12h2.600M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></svg></em>La boutique</span></a>
   <a class="jn-l n" href="/boudoir/"><span class="cle"><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></em>Le Boudoir <small>18+</small></span></a>
@@ -367,7 +367,7 @@ def home():
 
 <section class="rayon coups" aria-labelledby="cp-t"><header><div><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></div><div class="fl"><button type="button" data-d="-1" aria-label="Pièces précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Pièces suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="rail-p">{''.join(card(par[s]) for s in coups)}</div></section>
 
-<section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/satin-rose.webp" alt="Une femme blonde aux cheveux crantés noue la ceinture d’un peignoir de satin rose à manchettes de dentelle" width="928" height="1152" loading="lazy"></div>
+<section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/nature-morte.webp" alt="Une chemise à col de dentelle, un ruban rose et un camée posés sur un marbre" width="1200" height="1493" loading="lazy"></div>
   <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/kimonos/">Tous les kimonos</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
 
 <section class="film" data-frames="188" data-d="/film/d/" data-m="/film/m/" aria-label="Le film de la maison">
@@ -377,7 +377,7 @@ def home():
 </section>
 
 <section class="porte" id="boudoir" aria-labelledby="po-t"><div class="po-s">
-  <img src="/img/maison/dame-bordeaux.webp" alt="Une femme aux cheveux acajou, en déshabillé de satin bordeaux et dentelle noire, près d’un paravent et de bougies" width="928" height="1152" loading="lazy">
+  <picture><source media="(min-width:900px)" srcset="/img/maison/satin-bordeaux-l.webp"><img src="/img/maison/satin-bordeaux.webp" alt="Une femme aux cheveux noirs bouclés, en satin bordeaux, boucles d’oreilles en perle" width="1024" height="1024" loading="lazy"></picture>
   <canvas aria-hidden="true"></canvas>
   <div class="po-t"><h2 id="po-t">Le Boudoir</h2><p>Jarretelles, corsets, tulle brodé, dentelle transparente. Pour le reste, il faut passer le rideau.</p><a class="bt plein" href="/boudoir/">Entrer dans le Boudoir, 18+</a></div>
 </div></section>
