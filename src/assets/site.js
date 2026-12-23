@@ -284,7 +284,7 @@ document.addEventListener('pointerover', function(e){ var a = e.target.closest &
       if(H.indexOf(p.slug) > -1) return;
       var nuit = p.cat === 'Le Boudoir' || p.cat === 'Porte-jarretelles', sec;
       if(nuit) sec = p.cat === 'Porte-jarretelles' ? $('[data-salon=Jarretelles]') : $$('[data-salon]').filter(function(s){ return s.dataset.salon === 'Dentelle nue'; })[0]; else sec = $$('[data-rayon]').filter(function(s){ return s.dataset.rayon === p.cat; })[0];
-      var g = sec && $('.grille', sec), mod = g && $('.pc', g); if(!mod) return;
+      sec = sec || $(nuit ? '[data-salon]' : '[data-rayon]'); var g = sec && $('.grille', sec), mod = g && $('.pc', g); if(!mod) return;
       var a = mod.cloneNode(true), prix = Number(p.price).toFixed(2).replace('.', ',') + ' €', b = $('.coeur', a), im = $('img', a);
       a.dataset.slug = p.slug; a.dataset.prix = p.price; a.dataset.co = '{}'; a.classList.remove('contain'); $('.dots', a).textContent = ''; $('.ph', a).removeAttribute('style');
       $('a', a).href = '/produit/' + p.slug + '/'; im.src = p.images[0]; delete im.dataset.o; $('.t b', a).textContent = p.name; $('.prix', a).textContent = prix;

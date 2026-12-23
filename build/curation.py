@@ -169,7 +169,16 @@ FICHES = {
 # Vocabulaire de la maison
 MOTS = [('à effet push-up', 'pigeonnant'), ('Effet push-up', 'Pigeonnant'), ('Un push-up', 'Un soutien-gorge pigeonnant'), ('un push-up', 'un soutien-gorge pigeonnant'), ('push-up et string', 'pigeonnant et string'), ('Push-up', 'Pigeonnant'), ('push-up', 'pigeonnant'), ('Un pyjashort', 'Un ensemble de nuit'), ('pyjashort', 'ensemble de nuit')]
 
-def appliquer(produits):
+# Sélection d'Ilham (Google Doc « Ève marly ») : seuls ces articles AliExpress sont publiés.
+# Pour remettre un produit retiré, ajouter ici son numéro d'article.
+SELECTION = {
+    '1005012218305341', '1005013423864459', '1005013649969502', '1005013650429488', '1005013650583206', '1005013640447192',
+    '1005007162390265', '1005010561983893', '1005006960507392', '1005009022033803', '1005012809877861', '1005012499390091',
+    '1005009146962362', '1005009147165300', '1005008544807237', '1005007399639551', '1005009384451504', '1005007588927862',
+    '1005006966337355', '1005008761097830', '1005006565195144', '1005005253761652', '1005012454891234', '1005012513111573',
+}
+
+def appliquer(produits, tout=False):
     """Renvoie (boutique, boudoir, masqués) dans l'ordre d'affichage."""
     par = {p['slug']: p for p in produits}
     ordre = {k: i for i, k in enumerate(FICHES)}
@@ -179,6 +188,7 @@ def appliquer(produits):
     shop, bd = [], []
     for slug, p in par.items():
         if slug in DOUBLONS: continue
+        if not tout and (p.get('supplier_url') or '').split('/item/')[-1].split('.')[0] not in SELECTION: continue
         f = FICHES.get(slug, {})
         q = dict(p); q['ordre'] = ordre.get(slug, 9999); q['masque'] = slug in MASQUES
         for c in ('cat', 'sub', 'name', 'desc', 'details', 'fit', 'zoom', 'orig'):

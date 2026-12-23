@@ -13,6 +13,10 @@ COEF = 2.5
 load = lambda n: json.load(open(os.path.join(HERE, n), encoding='utf-8'))
 BRUT = load('products.json') + load('boudoir.json')
 SHOP, BOUDOIR = C.appliquer(BRUT)
+# Un rayon ou un salon sans pièce n'apparaît nulle part sur le site
+RAYONS_VIDES = [r for r in C.RAYONS if not any(p['cat'] == r[0] and not p['masque'] for p in SHOP)]
+C.RAYONS = [r for r in C.RAYONS if r not in RAYONS_VIDES]
+C.SALONS = [x for x in C.SALONS if any(p['sub'] == x[0] for p in BOUDOIR)]
 ver = lambda p: hashlib.md5(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()[:8]
 CSS_V, JS_V = ver('assets/site.css'), ver('assets/site.js')
 FRAMES = len([f for f in os.listdir(os.path.join(ROOT, 'film', 'd')) if f.endswith('.webp')])
@@ -200,7 +204,7 @@ def shop():
   <p class="vide" hidden>Aucune pièce de la boutique n’existe dans cette couleur.</p>
 </main>
 """
-    write('boutique/index.html', head(f'Boutique : ensembles, soutiens-gorge, nuisettes et kimonos | {BRAND}', 'La boutique Eve Marly, rayon par rayon : ensembles en dentelle, soutiens-gorge, bodies, nuisettes, kimonos en satin et pyjamas. Livraison offerte et suivie.', '/boutique/', extra_ld=[itemlist(vis)]) + body + footer())
+    write('boutique/index.html', head(f'Boutique : ensembles, nuisettes et tenues de nuit | {BRAND}', 'La boutique Eve Marly, rayon par rayon : ensemble brodé, nuisettes en satin et dentelle, coffret de nuit avec kimono. Livraison offerte et suivie.', '/boutique/', extra_ld=[itemlist(vis)]) + body + footer())
     for k, titre, slug, phrase in C.RAYONS:
         ps = [p for p in SHOP if p['cat'] == k]
         body = f"""<body class="p-shop p-rayon">
@@ -238,7 +242,7 @@ def boudoir():
   <p class="vide" hidden>Aucune pièce du Boudoir n’existe dans cette couleur.</p>
 </main>
 """
-    write('boudoir/index.html', head(f'Le Boudoir : jarretelles, corsets et dentelle transparente | {BRAND}', 'Le Boudoir Eve Marly : parures à jarretelles, corsets, tulle brodé, dentelle transparente, bodies et nuisettes. Réservé aux adultes. Livraison offerte et discrète.', '/boudoir/', extra_ld=[itemlist(BOUDOIR)], theme='#22070d') + body + footer())
+    write('boudoir/index.html', head(f'Le Boudoir : jarretelles, corsets et dentelle transparente | {BRAND}', 'Le Boudoir Eve Marly : parures à jarretelles, corsets, tulle brodé, dentelle transparente et nuisettes. Réservé aux adultes. Livraison offerte et discrète.', '/boudoir/', extra_ld=[itemlist(BOUDOIR)], theme='#22070d') + body + footer())
 
 # ---------- Fiche produit ----------
 def pdp(p, tpl=False):
@@ -298,8 +302,9 @@ def pdp(p, tpl=False):
 
 def fiches():
     d = os.path.join(ROOT, 'produit'); shutil.rmtree(d, ignore_errors=True)
+    for x in RAYONS_VIDES: shutil.rmtree(os.path.join(ROOT, 'boutique', x[2]), ignore_errors=True)
     for p in SHOP + BOUDOIR: write(f"produit/{p['slug']}/index.html", pdp(p))
-    for old, new in C.DOUBLONS.items():
+    for old, new in [(a, b) for a, b in C.DOUBLONS.items() if any(p['slug'] == b for p in SHOP + BOUDOIR)]:
         u = f'/produit/{new}/'
         write(f'produit/{old}/index.html', f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>{BRAND}</title><link rel="canonical" href="{SITE}{u}"><meta http-equiv="refresh" content="0;url={u}"></head><body><p><a href="{u}">Cette pièce a changé d’adresse.</a></p></body></html>')
     h = pdp(dict(slug='%%SLUG%%', name='', cat='', cost=0, images=['%%IMG0%%'], desc=''), tpl=True)
@@ -313,7 +318,7 @@ def calc():
     return """<form class="calc" onsubmit="return false" aria-label="Calculer ma taille de soutien-gorge">
   <div class="c-ch"><label for="c-d">Sous la poitrine <output id="c-do">75 cm</output></label><input id="c-d" type="range" min="63" max="102" value="75"></div>
   <div class="c-ch"><label for="c-p">Au plus fort de la poitrine <output id="c-po">90 cm</output></label><input id="c-p" type="range" min="74" max="130" value="90"></div>
-  <div class="c-r" aria-live="polite"><p>Votre taille de départ</p><strong id="c-t">90B</strong><p id="c-s"></p><a class="bt" id="c-l" href="/boutique/soutiens-gorge/">Voir les soutiens-gorge</a></div>
+  <div class="c-r" aria-live="polite"><p>Votre taille de départ</p><strong id="c-t">90B</strong><p id="c-s"></p><a class="bt" id="c-l" href="/boutique/">Voir la boutique</a></div>
 </form>"""
 
 def tailles():
@@ -340,13 +345,13 @@ def zs(p): return f' style="--z:{p["zoom"]};--o:{p.get("orig", "50% 50%")}"' if 
 
 def home():
     par = {p['slug']: p for p in SHOP + BOUDOIR}
-    vit = [('ensembles', 'ensemble-dentelle-rouge'), ('soutiens-gorge', 'soutien-gorge-push-up-blanc'), ('nuisettes', 'nuisette-satin-ivoire'), ('kimonos', 'kimono-satin-dentelle'), ('bodies', 'body-transparent-manches-longues-bleu-nuit'), ('pyjamas', 'kimono-satin-minuit'), ('culottes', 'culotte-transparente-taille-haute-blanche')]
+    vit = [('ensembles', 'ensemble-brode-lavande'), ('nuisettes', 'nuisette-satin-ivoire'), ('pyjamas', 'ensemble-nuit-kimono-4-pieces')]
     nom = {r[2]: r[1] for r in C.RAYONS}
     nb = {r: sum(1 for p in SHOP if p['cat'] == k and not p['masque']) for k, _, r, _ in C.RAYONS}
-    tuiles = ''.join(f'<li><a class="vt{" on" if i == 0 else ""}" href="/boutique/{r}/"><span class="ph"{zs(par[s])}><img src="{e(T(par[s]["images"][0], 640))}" alt="" {"" if i == 0 else 'loading="lazy" '}decoding="async" referrerpolicy="no-referrer"></span><b>{e(nom[r])}</b><small>{nb[r]} pièces</small></a></li>' for i, (r, s) in enumerate(vit))
-    desh = ['kimono-long-satin', 'kimono-satin-blanc', 'ensemble-nuit-kimono-4-pieces', 'robe-de-nuit-longue-satin']
-    coups = ['parure-dentelle-rose-nude', 'body-transparent-dos-nu-blanc', 'soutien-gorge-satin-noir', 'ensemble-brode-push-up-kaki', 'nuisette-satin-ivoire', 'soutien-gorge-push-up-rouge', 'pyjashort-satin-dentelle', 'body-transparent-manches-longues-bleu-nuit']
-    sw = ''.join(f'<li><a href="/boutique/?couleur={k}" {' class="cl"' if k in ('blanc', 'nude', 'rose') else ''} style="--c:{h}">{n}</a></li>' for k, n, h, _ in FAMILLES if k != 'gris')
+    tuiles = ''.join(f'<li><a class="vt{" on" if i == 0 else ""}" href="/boutique/{r}/"><span class="ph"{zs(par[s])}><img src="{e(T(par[s]["images"][0], 640))}" alt="" {"" if i == 0 else 'loading="lazy" '}decoding="async" referrerpolicy="no-referrer"></span><b>{e(nom[r])}</b><small>{nb[r]} pièce{"s" if nb[r] > 1 else ""}</small></a></li>' for i, (r, s) in enumerate(vit))
+    desh = ['ensemble-nuit-kimono-4-pieces', 'nuisette-satin-ivoire']
+    coups = [p['slug'] for p in SHOP if not p['masque']]
+    sw = ''.join(f'<li><a href="/boutique/?couleur={k}" {' class="cl"' if k in ('blanc', 'nude', 'rose') else ''} style="--c:{h}">{n}</a></li>' for k, n, h, _ in FAMILLES if any(k in coloris(p) for p in SHOP if not p['masque']))
     posts = ''.join(post_card(a) for a in ARTICLES[:3])
     body = f"""<body class="home">
 {nav()}
@@ -368,7 +373,7 @@ def home():
 <section class="rayon coups" aria-labelledby="cp-t"><header><div><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></div><div class="fl"><button type="button" data-d="-1" aria-label="Pièces précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Pièces suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="rail-p">{''.join(card(par[s]) for s in coups)}</div></section>
 
 <section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/champagne-pied.webp" alt="Une femme en pied, en longue nuisette et kimono de satin champagne, près d’un bouquet de fleurs blanches" width="1500" height="1228" loading="lazy"></div>
-  <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/kimonos/">Tous les kimonos</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
+  <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/nuisettes/">Toutes les nuisettes</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
 
 <section class="film" data-frames="188" data-d="/film/d/" data-m="/film/m/" aria-label="Le film de la maison">
   <div class="film-stage"><canvas aria-hidden="true"></canvas>
@@ -390,7 +395,7 @@ def home():
 {waitlist()}
 </main>
 """
-    write('index.html', head(f'{BRAND}, lingerie du jour à la nuit : dentelle, satin et Boudoir', 'Eve Marly : ensembles en dentelle, soutiens-gorge, nuisettes, kimonos en satin, et un Boudoir de jarretelles et corsets. Livraison offerte, suivie et discrète.', '/', extra_ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/", "inLanguage": "fr-FR"}]) + body + footer())
+    write('index.html', head(f'{BRAND}, lingerie du jour à la nuit : dentelle, satin et Boudoir', 'Eve Marly : nuisettes en satin, ensembles brodés, coffret de nuit, et un Boudoir de jarretelles et corsets. Livraison offerte, suivie et discrète.', '/', extra_ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/", "inLanguage": "fr-FR"}]) + body + footer())
 
 # ---------- Journal ----------
 def post_card(a):
@@ -496,6 +501,7 @@ def seo_files():
     urls += [('/mentions-legales/', '0.2', 'yearly'), ('/confidentialite/', '0.2', 'yearly'), ('/cgv/', '0.2', 'yearly')]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{c}</changefreq><priority>{p}</priority></url>\n' for u, p, c in urls)
     write('sitemap.xml', sm + '</urlset>\n')
+    write('_redirects', ''.join(f'/boutique/{x[2]}/ /boutique/ 302\n' for x in RAYONS_VIDES))
     write('robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\n\nSitemap: {SITE}/sitemap.xml\n')
 
 if __name__ == '__main__':
