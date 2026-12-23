@@ -231,7 +231,7 @@ def boudoir():
 {nav('boudoir')}
 {AGE_GATE}
 <main id="contenu">
-  <section class="alcove"><picture><source media="(max-width:760px)" srcset="/img/maison/boudoir-brune-m.webp"><img src="/img/maison/boudoir-brune.webp" alt="Une femme aux longs cheveux noirs, en satin noir et dentelle" width="2200" height="1228" fetchpriority="high"></picture>
+  <section class="alcove"><picture><source media="(max-width:760px)" srcset="/img/maison/boudoir-pied-m.webp"><img src="/img/maison/boudoir-pied.webp" alt="Une femme aux longs cheveux noirs, en pied, en ensemble de dentelle noire, porte-jarretelles, bas et long peignoir de satin ouvert" width="2200" height="1228" fetchpriority="high"></picture>
     <div><h1>Le Boudoir</h1><p>Jarretelles, corsets, tulle brodé et dentelle transparente. Ici, tout se devine et presque tout se voit.</p></div></section>
   <div class="barre"><nav class="rail" aria-label="Collections du Boudoir">{ray}</nav>{outils(BOUDOIR, False)}</div>
   {secs}
@@ -353,7 +353,7 @@ def home():
 <main id="contenu">
 <section class="jn" aria-label="Du jour à la nuit">
   <h1 class="sr">Eve Marly, lingerie du jour à la nuit</h1>
-  <div class="jn-c jn-j"><picture><source media="(max-width:760px)" srcset="/img/maison/champagne-m.webp"><img src="/img/maison/champagne.webp" alt="Une femme aux longs cheveux châtains et aux yeux clairs, en satin champagne" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
+  <div class="jn-c jn-j"><picture><source media="(max-width:760px)" srcset="/img/maison/jour-pied-m.webp"><img src="/img/maison/jour-pied.webp" alt="Une femme aux longs cheveux châtains, en pied, en longue nuisette et kimono de satin champagne, dans un salon parisien clair" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
   <div class="jn-c jn-n"><picture><source media="(max-width:760px)" srcset="/img/maison/dentelle-noire-m.webp"><img src="/img/maison/dentelle-noire.webp" alt="Une femme aux cheveux bruns ondulés, en satin noir et dentelle, à la lueur des bougies" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
   <i class="jn-f" aria-hidden="true"></i>
   <a class="jn-l j" href="/boutique/"><span class="cle"><em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2.600M12 18.900v2.600M2.500 12h2.600M18.900 12h2.600M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></svg></em>La boutique</span></a>
@@ -367,7 +367,7 @@ def home():
 
 <section class="rayon coups" aria-labelledby="cp-t"><header><div><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></div><div class="fl"><button type="button" data-d="-1" aria-label="Pièces précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Pièces suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="rail-p">{''.join(card(par[s]) for s in coups)}</div></section>
 
-<section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/nature-morte.webp" alt="Une chemise à col de dentelle, un ruban rose et un camée posés sur un marbre" width="1200" height="1493" loading="lazy"></div>
+<section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/champagne-pied.webp" alt="Une femme en pied, en longue nuisette et kimono de satin champagne, près d’un bouquet de fleurs blanches" width="1145" height="1898" loading="lazy"></div>
   <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/kimonos/">Tous les kimonos</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
 
 <section class="film" data-frames="188" data-d="/film/d/" data-m="/film/m/" aria-label="Le film de la maison">
