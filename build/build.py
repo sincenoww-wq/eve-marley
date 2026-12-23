@@ -53,7 +53,7 @@ def coloris(p):
 LOGO = f'<a class="logo" href="/" aria-label="{BRAND}, accueil"><i class="mono" aria-hidden="true"></i><i class="nom" aria-hidden="true"></i></a>'
 COEUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C6.200 16.300 3 12.900 3 9.200 3 6.500 5.100 4.500 7.600 4.500c1.800 0 3.500 1 4.400 2.700.9-1.700 2.600-2.700 4.400-2.700C18.900 4.500 21 6.500 21 9.200c0 3.700-3.200 7.100-9 11.100z"/></svg>'
 
-def head(title, desc, path, img='/img/og.jpg', kind='website', extra_ld=None, preload='', theme='#f8f5ef'):
+def head(title, desc, path, img='/img/og.jpg', kind='website', extra_ld=None, preload='', theme='#fbf7f5'):
     url = SITE + path; img_abs = img if img.startswith(('http', '%%')) else SITE + img
     ld = [{"@context": "https://schema.org", "@type": "Organization", "name": BRAND, "url": SITE + "/", "logo": SITE + "/apple-touch-icon.png", "email": EMAIL}] + (extra_ld or [])
     return f"""<!DOCTYPE html>
@@ -76,7 +76,7 @@ def head(title, desc, path, img='/img/og.jpg', kind='website', extra_ld=None, pr
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/antic-didone.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">
 {preload}<link rel="stylesheet" href="/assets/site.css?v={CSS_V}">
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0], ensure_ascii=False)}</script>
@@ -214,10 +214,12 @@ def shop():
 """
         write(f'boutique/{slug}/index.html', head(f'{titre} | {BRAND}', f'{titre} {BRAND}. {phrase} Livraison offerte, suivie et discrète.', f'/boutique/{slug}/', extra_ld=[itemlist([p for p in ps if not p['masque']]), fil(('Accueil', '/'), ('Boutique', '/boutique/'), (titre, f'/boutique/{slug}/'))]) + body + footer())
 
-AGE_GATE = """<div class="gate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="ag-t" hidden>
-  <div class="ag"><h2 id="ag-t">Le Boudoir est réservé aux adultes</h2><p>Cette collection montre de la lingerie transparente, portée. Avez-vous 18 ans ou plus ?</p>
-  <div><button class="bt plein" type="button" id="ag-yes">Oui, j’entre</button><a class="bt" href="/boutique/">Non, voir la boutique</a></div></div>
-</div>"""
+AGE_GATE = """<div class="gate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="ag-t">
+  <canvas aria-hidden="true"></canvas>
+  <div class="ag"><span class="ag-n" aria-hidden="true">18+</span><h2 id="ag-t">Derrière ce rideau, le Boudoir</h2><p>Lingerie transparente, corsets et jarretelles, portés. Cet espace est réservé aux personnes de 18 ans et plus.</p>
+  <div><button class="bt plein" type="button" id="ag-yes">J’ai 18 ans ou plus, ouvrir le rideau</button><a class="bt" href="/boutique/">J’ai moins de 18 ans</a></div></div>
+</div>
+<script>try{if(sessionStorage.getItem('em-adulte')==='1')document.getElementById('agegate').classList.add('vite')}catch(e){}</script>"""
 
 def boudoir():
     ray = ''.join(f'<a href="#{anchor(k)}">{e(n)}</a>' for k, n in C.SALONS)
@@ -229,14 +231,14 @@ def boudoir():
 {nav('boudoir')}
 {AGE_GATE}
 <main id="contenu">
-  <section class="alcove"><img src="/img/maison/dame-noire.webp" alt="Une femme aux cheveux acajou crantés, en déshabillé de satin et dentelle noirs, assise dans un fauteuil de velours prune" width="928" height="1126" fetchpriority="high">
-    <div><h1>Le Boudoir</h1><p>Jarretelles, corsets, tulle brodé et dentelle transparente. Ce que l’on garde derrière le paravent.</p></div></section>
+  <section class="alcove"><picture><source media="(max-width:760px)" srcset="/img/maison/boudoir-m.webp"><img src="/img/maison/boudoir.webp" alt="Une femme aux cheveux acajou, en guêpière de dentelle noire, bas et peignoir de satin ouvert, près d’un rideau de velours bordeaux" width="2200" height="1228" fetchpriority="high"></picture>
+    <div><h1>Le Boudoir</h1><p>Jarretelles, corsets, tulle brodé et dentelle transparente. Ici, tout se devine et presque tout se voit.</p></div></section>
   <div class="barre"><nav class="rail" aria-label="Collections du Boudoir">{ray}</nav>{outils(BOUDOIR, False)}</div>
   {secs}
   <p class="vide" hidden>Aucune pièce du Boudoir n’existe dans cette couleur.</p>
 </main>
 """
-    write('boudoir/index.html', head(f'Le Boudoir : jarretelles, corsets et dentelle transparente | {BRAND}', 'Le Boudoir Eve Marly : parures à jarretelles, corsets, tulle brodé, dentelle transparente, bodies et nuisettes. Réservé aux adultes. Livraison offerte et discrète.', '/boudoir/', extra_ld=[itemlist(BOUDOIR)], theme='#2a1116') + body + footer())
+    write('boudoir/index.html', head(f'Le Boudoir : jarretelles, corsets et dentelle transparente | {BRAND}', 'Le Boudoir Eve Marly : parures à jarretelles, corsets, tulle brodé, dentelle transparente, bodies et nuisettes. Réservé aux adultes. Livraison offerte et discrète.', '/boudoir/', extra_ld=[itemlist(BOUDOIR)], theme='#22070d') + body + footer())
 
 # ---------- Fiche produit ----------
 def pdp(p, tpl=False):
@@ -292,7 +294,7 @@ def pdp(p, tpl=False):
 </main>
 """
     ti = f"%%NAME%% | {BRAND}" if tpl else f"{p['name']} | {BRAND}"
-    return head(ti, '%%DESC%%' if tpl else p['desc'][:155], path, img=im[0], kind='product', extra_ld=ld, theme='#2a1116' if bd else '#f8f5ef') + body + footer()
+    return head(ti, '%%DESC%%' if tpl else p['desc'][:155], path, img=im[0], kind='product', extra_ld=ld, theme='#22070d' if bd else '#f8f5ef') + body + footer()
 
 def fiches():
     d = os.path.join(ROOT, 'produit'); shutil.rmtree(d, ignore_errors=True)
@@ -340,31 +342,32 @@ def home():
     par = {p['slug']: p for p in SHOP + BOUDOIR}
     vit = [('ensembles', 'ensemble-dentelle-rouge'), ('soutiens-gorge', 'soutien-gorge-push-up-blanc'), ('nuisettes', 'nuisette-satin-ivoire'), ('kimonos', 'kimono-satin-dentelle'), ('bodies', 'body-transparent-manches-longues-bleu-nuit'), ('pyjamas', 'kimono-satin-minuit'), ('culottes', 'culotte-transparente-taille-haute-blanche')]
     nom = {r[2]: r[1] for r in C.RAYONS}
-    tuiles = ''.join(f'<a class="v" href="/boutique/{r}/"><span class="ph"{zs(par[s])}><img src="{e(T(par[s]["images"][0], 640))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><b>{e(nom[r])}</b></a>' for i, (r, s) in enumerate(vit))
+    nb = {r: sum(1 for p in SHOP if p['cat'] == k and not p['masque']) for k, _, r, _ in C.RAYONS}
+    tuiles = ''.join(f'<li><a class="vt{" on" if i == 0 else ""}" href="/boutique/{r}/"><span class="ph"{zs(par[s])}><img src="{e(T(par[s]["images"][0], 640))}" alt="" {"" if i == 0 else 'loading="lazy" '}decoding="async" referrerpolicy="no-referrer"></span><b>{e(nom[r])}</b><small>{nb[r]} pièces</small></a></li>' for i, (r, s) in enumerate(vit))
     desh = ['kimono-long-satin', 'kimono-satin-blanc', 'ensemble-nuit-kimono-4-pieces', 'robe-de-nuit-longue-satin']
     coups = ['parure-dentelle-rose-nude', 'body-transparent-dos-nu-blanc', 'soutien-gorge-satin-noir', 'ensemble-brode-push-up-kaki', 'nuisette-satin-ivoire', 'soutien-gorge-push-up-rouge', 'pyjashort-satin-dentelle', 'body-transparent-manches-longues-bleu-nuit']
-    sw = ''.join(f'<li><a href="/boutique/?couleur={k}" style="--c:{h}"><i></i>{n}</a></li>' for k, n, h, _ in FAMILLES if k != 'gris')
-    sal = ''.join(f'<li><a href="/boudoir/#{anchor(k)}">{e(n)}</a></li>' for k, n in C.SALONS)
+    sw = ''.join(f'<li><a href="/boutique/?couleur={k}" {' class="cl"' if k in ('blanc', 'nude', 'rose') else ''} style="--c:{h}">{n}</a></li>' for k, n, h, _ in FAMILLES if k != 'gris')
     posts = ''.join(post_card(a) for a in ARTICLES[:3])
     body = f"""<body class="home">
 {nav()}
 <main id="contenu">
-<section class="scene-a" aria-labelledby="h-t">
-  <picture><source media="(max-width:900px)" srcset="/img/maison/elegante-m.webp"><img src="/img/maison/elegante.webp" alt="Une femme blonde aux cheveux crantés, rouge à lèvres carmin, en peignoir de satin ivoire et dentelle, assise à sa coiffeuse près d’une fenêtre parisienne" width="2200" height="1228" fetchpriority="high"></picture>
-  <div class="sa-t"><h1 id="h-t">Dentelle et satin, à la française</h1><p>Lingerie de jour, déshabillés et parures de boudoir.</p><p class="sa-l"><a class="bt" href="/boutique/">Voir la boutique</a></p></div>
+<section class="jn" aria-label="Du jour à la nuit">
+  <h1 class="sr">Eve Marly, lingerie du jour à la nuit</h1>
+  <div class="jn-c jn-j"><picture><source media="(max-width:760px)" srcset="/img/maison/jour-m.webp"><img src="/img/maison/jour.webp" alt="Une femme blonde aux cheveux crantés, en nuisette et kimono de satin ivoire, devant des voilages blancs" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
+  <div class="jn-c jn-n"><picture><source media="(max-width:760px)" srcset="/img/maison/nuit-m.webp"><img src="/img/maison/nuit.webp" alt="Une femme aux cheveux acajou, en satin bordeaux, près d’un rideau de velours" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
+  <i class="jn-f" aria-hidden="true"></i>
+  <a class="jn-l j" href="/boutique/"><span class="cle"><em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2.600M12 18.900v2.600M2.500 12h2.600M18.900 12h2.600M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></svg></em>La boutique</span></a>
+  <a class="jn-l n" href="/boudoir/"><span class="cle"><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></em>Le Boudoir <small>18+</small></span></a>
 </section>
-<section class="medaillons" aria-labelledby="vit-t"><i class="dentelle haut" aria-hidden="true"></i>
-  <header><h2 id="vit-t">Le catalogue de la maison</h2><p>Sept rayons, comme autant de tiroirs.</p></header>
-  <div class="ovales">{tuiles}</div>
+<section class="vit" aria-labelledby="vit-t"><i class="vit-s" aria-hidden="true"></i>
+  <div><h2 id="vit-t">Par où commencer ?</h2><ul class="vit-l">{tuiles}</ul></div>
 </section>
-<section class="duo"><img src="/img/maison/nature-morte.webp" alt="Une chemise à col de dentelle, un ruban rose et un camée posés sur un marbre" width="1200" height="1493" loading="lazy">
-  <div><h2>Le soin des belles choses</h2><p>Une dentelle se lave à la main, se sèche à plat et se range sans être serrée. Ces gestes simples lui gardent sa finesse pendant des années.</p><p><a class="bt" href="/journal/laver-lingerie-en-dentelle/">Entretenir sa dentelle</a></p></div></section>
 
 <section class="teintes" aria-labelledby="tei-t"><h2 id="tei-t">Choisir par couleur</h2><ul>{sw}</ul></section>
 
-<section class="rayon coups" aria-labelledby="cp-t"><header><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></header><div class="grille">{''.join(card(par[s]) for s in coups)}</div></section>
+<section class="rayon coups" aria-labelledby="cp-t"><header><div><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></div><div class="fl"><button type="button" data-d="-1" aria-label="Pièces précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Pièces suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="rail-p">{''.join(card(par[s]) for s in coups)}</div></section>
 
-<section class="desh" aria-labelledby="de-t"><img src="/img/maison/satin-rose.webp" alt="Une femme blonde aux cheveux crantés noue la ceinture d’un peignoir de satin rose à manchettes de dentelle" width="928" height="1152" loading="lazy">
+<section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/satin-rose.webp" alt="Une femme blonde aux cheveux crantés noue la ceinture d’un peignoir de satin rose à manchettes de dentelle" width="928" height="1152" loading="lazy"></div>
   <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/kimonos/">Tous les kimonos</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
 
 <section class="film" data-frames="188" data-d="/film/d/" data-m="/film/m/" aria-label="Le film de la maison">
@@ -373,10 +376,11 @@ def home():
     <a class="film-skip" href="#boudoir">Passer le film</a></div>
 </section>
 
-<section class="porte" id="boudoir" aria-labelledby="po-t">
-  <div class="po-t"><h2 id="po-t">Le Boudoir</h2><p>Jarretelles, corsets, tulle brodé, dentelle transparente. Ce que l’on garde derrière le paravent. Collection réservée aux adultes.</p><ul>{sal}</ul><a class="bt plein" href="/boudoir/">Entrer dans le Boudoir</a></div>
-  <img src="/img/maison/dame-bordeaux.webp" alt="Une femme aux cheveux acajou crantés, en déshabillé de satin bordeaux et dentelle noire, près d’un paravent fleuri et de bougies" width="928" height="1152" loading="lazy">
-</section>
+<section class="porte" id="boudoir" aria-labelledby="po-t"><div class="po-s">
+  <img src="/img/maison/dame-bordeaux.webp" alt="Une femme aux cheveux acajou, en déshabillé de satin bordeaux et dentelle noire, près d’un paravent et de bougies" width="928" height="1152" loading="lazy">
+  <canvas aria-hidden="true"></canvas>
+  <div class="po-t"><h2 id="po-t">Le Boudoir</h2><p>Jarretelles, corsets, tulle brodé, dentelle transparente. Pour le reste, il faut passer le rideau.</p><a class="bt plein" href="/boudoir/">Entrer dans le Boudoir, 18+</a></div>
+</div></section>
 
 <section class="mesure" aria-labelledby="me-t"><header><h2 id="me-t">Quelle est votre taille ?</h2><p>Deux mesures au mètre ruban suffisent pour savoir par où commencer.</p></header>{calc()}</section>
 
@@ -386,7 +390,7 @@ def home():
 {waitlist()}
 </main>
 """
-    write('index.html', head(f'{BRAND}, lingerie de dentelle et de satin, à la française', 'Eve Marly : ensembles en dentelle, soutiens-gorge, nuisettes, kimonos en satin, et un Boudoir de jarretelles et corsets. Livraison offerte, suivie et discrète.', '/', extra_ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/", "inLanguage": "fr-FR"}]) + body + footer())
+    write('index.html', head(f'{BRAND}, lingerie du jour à la nuit : dentelle, satin et Boudoir', 'Eve Marly : ensembles en dentelle, soutiens-gorge, nuisettes, kimonos en satin, et un Boudoir de jarretelles et corsets. Livraison offerte, suivie et discrète.', '/', extra_ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/", "inLanguage": "fr-FR"}]) + body + footer())
 
 # ---------- Journal ----------
 def post_card(a):

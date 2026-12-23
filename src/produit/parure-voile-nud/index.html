@@ -7,7 +7,7 @@
 <meta name="description" content="Un voile semi-transparent, un petit nœud au décolleté : deux pièces légères et confortables.">
 <link rel="canonical" href="https://evemarly.com/produit/parure-voile-nud/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#2a1116">
+<meta name="theme-color" content="#22070d">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Eve Marly">
 <meta property="og:locale" content="fr_FR">
@@ -18,9 +18,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/antic-didone.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">
-<link rel="stylesheet" href="/assets/site.css?v=81022a25">
+<link rel="stylesheet" href="/assets/site.css?v=3bf8593e">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Eve Marly", "url": "https://evemarly.com/", "logo": "https://evemarly.com/apple-touch-icon.png", "email": "contact@evemarly.com"}, {"@context": "https://schema.org", "@type": "Product", "name": "Parure voile à petits nœuds", "image": ["https://ae-pic-a1.aliexpress-media.com/kf/S60aa97972c544fd19f37d8e2c5bc78bb9.jpg", "https://ae-pic-a1.aliexpress-media.com/kf/S635ad231398043d3911b2082accfb832L.jpg", "https://ae-pic-a1.aliexpress-media.com/kf/Scf3e5cb9731945238a90c53a1e5837003.jpg", "https://ae-pic-a1.aliexpress-media.com/kf/S50c47ddc4c914fe48cd12e65255f90b0l.jpg", "https://ae-pic-a1.aliexpress-media.com/kf/Sb103f114dcaf4b4c8addc461440921aaa.jpg"], "description": "Un voile semi-transparent, un petit nœud au décolleté : deux pièces légères et confortables.", "brand": {"@type": "Brand", "name": "Eve Marly"}, "offers": {"@type": "Offer", "price": "14.90", "priceCurrency": "EUR", "availability": "https://schema.org/PreOrder", "url": "https://evemarly.com/produit/parure-voile-nud/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://evemarly.com/"}, {"@type": "ListItem", "position": 2, "name": "Le Boudoir", "item": "https://evemarly.com/boudoir/"}, {"@type": "ListItem", "position": 3, "name": "Parure voile à petits nœuds", "item": "https://evemarly.com/produit/parure-voile-nud/"}]}]</script>
 </head>
 <body class="p-fiche nuit">
@@ -50,10 +50,12 @@
   <p class="env-v">Rien pour l’instant. Touchez le cœur d’une pièce pour la retrouver ici.</p>
 </dialog>
 
-<div class="gate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="ag-t" hidden>
-  <div class="ag"><h2 id="ag-t">Le Boudoir est réservé aux adultes</h2><p>Cette collection montre de la lingerie transparente, portée. Avez-vous 18 ans ou plus ?</p>
-  <div><button class="bt plein" type="button" id="ag-yes">Oui, j’entre</button><a class="bt" href="/boutique/">Non, voir la boutique</a></div></div>
+<div class="gate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="ag-t">
+  <canvas aria-hidden="true"></canvas>
+  <div class="ag"><span class="ag-n" aria-hidden="true">18+</span><h2 id="ag-t">Derrière ce rideau, le Boudoir</h2><p>Lingerie transparente, corsets et jarretelles, portés. Cet espace est réservé aux personnes de 18 ans et plus.</p>
+  <div><button class="bt plein" type="button" id="ag-yes">J’ai 18 ans ou plus, ouvrir le rideau</button><a class="bt" href="/boutique/">J’ai moins de 18 ans</a></div></div>
 </div>
+<script>try{if(sessionStorage.getItem('em-adulte')==='1')document.getElementById('agegate').classList.add('vite')}catch(e){}</script>
 <main id="contenu">
   <p class="fil"><a href="/boudoir/">Le Boudoir</a> <span>/</span> <a href="/boudoir/#dentelle-nue">Dentelle transparente</a></p>
   <div class="fiche">
@@ -105,6 +107,6 @@
     <div class="p-fin"><span>© 2026 Eve Marly. Tous droits réservés.</span><span>Créé par <a href="https://www.iaiser.fr/" title="iAiser, création de sites web et IA">iAiser</a> ©</span></div>
   </div>
 </footer>
-<script src="/assets/site.js?v=363fe1ef" defer></script>
+<script src="/assets/site.js?v=926d9e72" defer></script>
 </body>
 </html>

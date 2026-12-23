@@ -7,7 +7,7 @@
 <meta name="description" content="Quatre pièces en dentelle à cils : soutien-gorge pigeonnant, string, porte-jarretelles et jarretières.">
 <link rel="canonical" href="https://evemarly.com/produit/boudoir-parure-cils-chocolat/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#2a1116">
+<meta name="theme-color" content="#22070d">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Eve Marly">
 <meta property="og:locale" content="fr_FR">
@@ -18,9 +18,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/antic-didone.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">
-<link rel="stylesheet" href="/assets/site.css?v=81022a25">
+<link rel="stylesheet" href="/assets/site.css?v=3bf8593e">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Eve Marly", "url": "https://evemarly.com/", "logo": "https://evemarly.com/apple-touch-icon.png", "email": "contact@evemarly.com"}, {"@context": "https://schema.org", "@type": "Product", "name": "Parure à dentelle de cils", "image": ["https://ae-pic-a1.aliexpress-media.com/kf/S5d7ef707aebd4f9c8316cd75a9d17ce12.jpg", "https://ae-pic-a1.aliexpress-media.com/kf/Sc06f3dc79a5444cfaff36b9ee3f6aef7y.jpg", "https://ae-pic-a1.aliexpress-media.com/kf/S4faa5d52b7454edf9b584da757edad3am.jpg", "https://ae-pic-a1.aliexpress-media.com/kf/Se161dfe761ec4f2799ce0d9ae3a96063d.jpg", "https://ae-pic-a1.aliexpress-media.com/kf/Se83dcb8f7e354769b7bb8245c0d75e0fu.jpg"], "description": "Quatre pièces en dentelle à cils : soutien-gorge pigeonnant, string, porte-jarretelles et jarretières.", "brand": {"@type": "Brand", "name": "Eve Marly"}, "offers": {"@type": "Offer", "price": "37.90", "priceCurrency": "EUR", "availability": "https://schema.org/PreOrder", "url": "https://evemarly.com/produit/boudoir-parure-cils-chocolat/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://evemarly.com/"}, {"@type": "ListItem", "position": 2, "name": "Le Boudoir", "item": "https://evemarly.com/boudoir/"}, {"@type": "ListItem", "position": 3, "name": "Parure à dentelle de cils", "item": "https://evemarly.com/produit/boudoir-parure-cils-chocolat/"}]}]</script>
 </head>
 <body class="p-fiche nuit">
@@ -50,10 +50,12 @@
   <p class="env-v">Rien pour l’instant. Touchez le cœur d’une pièce pour la retrouver ici.</p>
 </dialog>
 
-<div class="gate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="ag-t" hidden>
-  <div class="ag"><h2 id="ag-t">Le Boudoir est réservé aux adultes</h2><p>Cette collection montre de la lingerie transparente, portée. Avez-vous 18 ans ou plus ?</p>
-  <div><button class="bt plein" type="button" id="ag-yes">Oui, j’entre</button><a class="bt" href="/boutique/">Non, voir la boutique</a></div></div>
+<div class="gate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="ag-t">
+  <canvas aria-hidden="true"></canvas>
+  <div class="ag"><span class="ag-n" aria-hidden="true">18+</span><h2 id="ag-t">Derrière ce rideau, le Boudoir</h2><p>Lingerie transparente, corsets et jarretelles, portés. Cet espace est réservé aux personnes de 18 ans et plus.</p>
+  <div><button class="bt plein" type="button" id="ag-yes">J’ai 18 ans ou plus, ouvrir le rideau</button><a class="bt" href="/boutique/">J’ai moins de 18 ans</a></div></div>
 </div>
+<script>try{if(sessionStorage.getItem('em-adulte')==='1')document.getElementById('agegate').classList.add('vite')}catch(e){}</script>
 <main id="contenu">
   <p class="fil"><a href="/boudoir/">Le Boudoir</a> <span>/</span> <a href="/boudoir/#jarretelles">Parures à jarretelles</a></p>
   <div class="fiche">
@@ -105,6 +107,6 @@
     <div class="p-fin"><span>© 2026 Eve Marly. Tous droits réservés.</span><span>Créé par <a href="https://www.iaiser.fr/" title="iAiser, création de sites web et IA">iAiser</a> ©</span></div>
   </div>
 </footer>
-<script src="/assets/site.js?v=363fe1ef" defer></script>
+<script src="/assets/site.js?v=926d9e72" defer></script>
 </body>
 </html>

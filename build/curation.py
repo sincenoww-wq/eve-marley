@@ -68,11 +68,11 @@ FICHES = {
  'soutien-gorge-push-up-blanc': s('Soutiens-gorge', 'Classique en satin et dentelle', desc="Un soutien-gorge enveloppant, satin en bas, dentelle en haut, avec une large bande de maintien."),
  'soutien-gorge-push-up-noir': s('Soutiens-gorge', 'Grand maintien à motif graphique', desc="Des bretelles larges, un dos montant et un motif graphique : un vrai maintien, jusqu’au 105."),
  'soutien-gorge-dentelle-beige': s('Soutiens-gorge', 'Pigeonnant en dentelle florale', main=K+'S9686d709dce94e59883cb26003923e49L.jpg'),
- 'soutien-gorge-satin-noir': s('Soutiens-gorge', 'Triangle en satin, dos en Y', main=K+'S9b7ca8af8a4e48e89d97426768bbd069P.jpg', desc="Deux triangles de satin bordés d’une dentelle à cils et un dos en Y, à laisser deviner sous un décolleté.", details=['Satin', 'Dentelle à cils', 'Dos en Y']),
+ 'soutien-gorge-satin-noir': s('Soutiens-gorge', 'Triangle en satin, dos en Y', zoom=1.26, orig='56% 82%', main=K+'S9b7ca8af8a4e48e89d97426768bbd069P.jpg', desc="Deux triangles de satin bordés d’une dentelle à cils et un dos en Y, à laisser deviner sous un décolleté.", details=['Satin', 'Dentelle à cils', 'Dos en Y']),
 
  'body-transparent-noir': s('Bodies', 'Body à fines bretelles', main=K+'Sf9686fe94bd644b1b68abf77f98e78fes.jpg', desc="Une dentelle florale doublée ton chair et de très fines bretelles. Il se porte en lingerie ou avec un jean taille haute."),
  'body-transparent-manches-longues-bleu-nuit': s('Bodies', 'Body à manches longues', main=K+'Sac7e36a6fac847c282ac09773df128f6J.jpg', desc="Col montant, manches longues et dentelle doublée ton chair : un body qui remplace le chemisier."),
- 'body-transparent-dos-nu-blanc': s('Bodies', 'Body fleuri dos nu', main=K+'S74a9cc9de899455e92554cfde3936a57h.jpeg', desc="De grandes fleurs de dentelle sur une doublure ton chair, et le dos dégagé."),
+ 'body-transparent-dos-nu-blanc': s('Bodies', 'Body fleuri dos nu', zoom=1.1, orig='50% 100%', main=K+'S74a9cc9de899455e92554cfde3936a57h.jpeg', desc="De grandes fleurs de dentelle sur une doublure ton chair, et le dos dégagé."),
 
  'robe-de-nuit-longue-satin': s('Nuisettes', 'Longue robe de nuit en satin', zoom=1.26, orig='50% 100%', fit='contain'),
  'nuisette-satin-ivoire': s('Nuisettes', 'Nuisette fendue à dentelle', desc="Un satin lumineux bordé de dentelle et fendu sur le côté : l’élégance d’une robe du soir."),
