@@ -1,525 +1,431 @@
 # -*- coding: utf-8 -*-
-"""Génère le site statique Eve Marly dans ../src (le dossier publié par Cloudflare Pages)."""
-import os, json, html, datetime
+"""Génère le site statique Eve Marly dans ../src (publié par Cloudflare).
+Tri des produits : build/curation.py. Fournisseurs, prix et tailles : build/products.json et build/boudoir.json."""
+import os, re, json, html, math, shutil, datetime, hashlib
 from articles import ARTICLES
+import curation as C
 
-ROOT = os.path.join(os.path.dirname(__file__), '..', 'src')
-SITE = 'https://evemarly.com'
-BRAND = 'Eve Marly'
-EMAIL = 'contact@evemarly.com'
-TODAY = datetime.date(2026, 11, 11).isoformat()
-import hashlib
-def ver(path):
-    return hashlib.md5(open(os.path.join(ROOT, path), 'rb').read()).hexdigest()[:8]
-CSS_V = ver('assets/site.css')
-JS_V = ver('assets/site.js')
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..', 'src')
+SITE, BRAND, EMAIL = 'https://evemarly.com', 'Eve Marly', 'contact@evemarly.com'
+TODAY = datetime.date(2026, 12, 23).isoformat()
+COEF = 2.5
+load = lambda n: json.load(open(os.path.join(HERE, n), encoding='utf-8'))
+BRUT = load('products.json') + load('boudoir.json')
+SHOP, BOUDOIR = C.appliquer(BRUT)
+ver = lambda p: hashlib.md5(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()[:8]
+CSS_V, JS_V = ver('assets/site.css'), ver('assets/site.js')
 FRAMES = len([f for f in os.listdir(os.path.join(ROOT, 'film', 'd')) if f.endswith('.webp')])
-
-SOCIAL = [('Instagram', '#', 'fa-instagram'), ('TikTok', '#', 'fa-tiktok')]
+SOCIAL = []  # ex. ('Instagram', 'https://www.instagram.com/…') : affiché dans le pied de page dès qu'une adresse existe
 CATS = ['Guides', 'Entretien', 'Matières', 'Savoir-faire', 'Style', 'Cadeaux', 'Féminité']
+RAYON = {r[0]: r for r in C.RAYONS}
+SALON = dict(C.SALONS)
 
-LOGO = ('<a class="logo" href="/" aria-label="' + BRAND + ', accueil">'
-        '<img class="mark" src="/img/logo-mono.webp" alt="" width="271" height="546">'
-        '<span class="lockup"><img class="nom" src="/img/logo-nom.webp" alt="EVE MARLY" width="1444" height="153">'
-        '<span class="sub">Maison de lingerie</span></span></a>')
-def e(s): return html.escape(s, quote=True)
-
+def e(s): return html.escape(str(s), quote=True)
+def anchor(s): return re.sub(r'[^a-z0-9]+', '-', s.lower().replace('é', 'e').replace('è', 'e')).strip('-')
+def euros(v): return f"{v:.2f}".replace('.', ',') + ' €'
+def sell_price(cost):
+    """Prix de vente = coût (produit + livraison) × 2,5, arrondi à x,90 €."""
+    return max(9.9, math.ceil(cost * COEF) - 0.10)
+def T(u, n):
+    """Version allégée d'une photo fournisseur (n × n pixels au plus)."""
+    if 'aliexpress-media.com' not in u: return u
+    return f"{u}_{n}x{n}.{'png' if u.lower().endswith('.png') else 'jpg'}"
 def write(path, content):
-    full = os.path.join(ROOT, path)
-    os.makedirs(os.path.dirname(full), exist_ok=True)
+    full = os.path.join(ROOT, path); os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, 'w', encoding='utf-8') as f: f.write(content)
 
-def head(title, desc, path, img='/img/og.jpg', kind='website', extra_ld=None, preload=''):
-    url = SITE + path
-    img_abs = img if img.startswith('http') else SITE + img
-    ld = [{
-        "@context": "https://schema.org", "@type": "Organization", "name": BRAND,
-        "url": SITE + "/", "logo": SITE + "/apple-touch-icon.png", "email": EMAIL,
-        "sameAs": []
-    }]
-    if extra_ld: ld += extra_ld
+# ---------- Couleurs ----------
+FAMILLES = [('noir', 'Noir', '#17130f', ['Noir']), ('blanc', 'Blanc', '#ffffff', ['Blanc', 'Ivoire']), ('nude', 'Nude', '#dcb898', ['Beige', 'Nude', 'Champagne', 'Doré', 'Abricot']),
+    ('rose', 'Rose', '#ee9db4', ['Rose', 'Rose pâle', 'Fuchsia', 'Corail']), ('rouge', 'Rouge', '#c8102e', ['Rouge', 'Framboise']), ('bordeaux', 'Bordeaux', '#6d1029', ['Bordeaux']),
+    ('violet', 'Violet', '#8a6bb0', ['Violet', 'Lavande']), ('bleu', 'Bleu', '#3b62a0', ['Bleu', 'Bleu ciel', 'Bleu nuit', 'Bleu roi']), ('vert', 'Vert', '#1f5c48', ['Vert', 'Vert émeraude', 'Kaki', 'Turquoise']),
+    ('brun', 'Brun', '#5d3524', ['Brun', 'Café']), ('gris', 'Gris', '#94949c', ['Gris', 'Gris perle'])]
+FAM = {n: k for k, _, _, ns in FAMILLES for n in ns}
+def coloris(p):
+    out = {}
+    for c in p.get('colors', []):
+        n, im = (c, '') if isinstance(c, str) else (c['n'], c.get('img', ''))
+        k = FAM.get(re.sub(r' \d+$', '', n))
+        if k and k not in out: out[k] = T(im, 640) if im else ''
+    return out
+
+# ---------- Gabarit ----------
+LOGO = f'<a class="logo" href="/" aria-label="{BRAND}, accueil"><i class="mono" aria-hidden="true"></i><i class="nom" aria-hidden="true"></i></a>'
+COEUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C6.200 16.300 3 12.900 3 9.200 3 6.500 5.100 4.500 7.600 4.500c1.800 0 3.500 1 4.400 2.700.9-1.700 2.600-2.700 4.400-2.700C18.900 4.500 21 6.500 21 9.200c0 3.700-3.200 7.100-9 11.100z"/></svg>'
+
+def head(title, desc, path, img='/img/og.jpg', kind='website', extra_ld=None, preload='', theme='#fbf4f4'):
+    url = SITE + path; img_abs = img if img.startswith(('http', '%%')) else SITE + img
+    ld = [{"@context": "https://schema.org", "@type": "Organization", "name": BRAND, "url": SITE + "/", "logo": SITE + "/apple-touch-icon.png", "email": EMAIL}] + (extra_ld or [])
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="view-transition" content="same-origin">
-<meta name="theme-color" content="#0b0608">
+<meta name="theme-color" content="{theme}">
 <meta property="og:type" content="{kind}">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{img_abs}">
+<meta property="og:image" content="{e(img_abs)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{e(title)}">
-<meta name="twitter:description" content="{e(desc)}">
-<meta name="twitter:image" content="{img_abs}">
 <link rel="icon" href="/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<link rel="stylesheet" href="/assets/site.css?v={CSS_V}">
-{preload}<script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0], ensure_ascii=False)}</script>
+<link rel="preload" href="/fonts/antic-didone.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">
+{preload}<link rel="stylesheet" href="/assets/site.css?v={CSS_V}">
+<script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0], ensure_ascii=False)}</script>
 </head>
 """
 
-def nav(current=''):
-    def a(href, label, key, keep=False):
-        cur = ' aria-current="page"' if key == current else ''
-        cls = ' class="keep"' if keep else ''
-        return f'<li{cls}><a href="{href}"{cur}>{label}</a></li>'
+def nav(cur=''):
+    c = lambda k: ' aria-current="page"' if k == cur else ''
+    ray = ''.join(f'<li><a href="/boutique/{r[2]}/">{e(r[1])}</a></li>' for r in C.RAYONS)
+    sal = ''.join(f'<li><a href="/boudoir/#{anchor(k)}">{e(n)}</a></li>' for k, n in C.SALONS)
     return f"""<a class="skip" href="#contenu">Aller au contenu</a>
 <header class="nav">
   {LOGO}
-  <nav aria-label="Navigation principale"><ul>
-    {a('/boutique/','Boutique','boutique',True) if PRODUCTS_DATA else a('/#collection','Collection','collection')}
-    {a('/boudoir/','Le Boudoir','boudoir',True)}
-    {a('/#maison','La Maison','maison')}
-    {a('/journal/','Journal','journal')}
-    {a('/#liste',"Liste d'attente",'liste')}
+  <nav class="nav-l" aria-label="Navigation principale"><ul>
+    <li class="has"><a href="/boutique/"{c('boutique')}>Boutique</a><div class="sous"><ul>{ray}</ul></div></li>
+    <li><a href="/boudoir/"{c('boudoir')}>Le Boudoir</a></li>
+    <li><a href="/guide-des-tailles/"{c('tailles')}>Ma taille</a></li>
+    <li><a href="/journal/"{c('journal')}>Journal</a></li>
   </ul></nav>
-  <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span></button>
+  <button class="envies-b" type="button" aria-haspopup="dialog">{COEUR}<span class="lbl">Mes envies</span><b class="n" hidden>0</b></button>
+  <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
 </header>
-<div class="mmenu" id="mmenu" hidden>
-  <nav aria-label="Menu mobile"><ol>
-    <li><a href="/boutique/"{' aria-current="page"' if current == 'boutique' else ''}><small>01</small>Boutique</a></li>
-    <li><a href="/boudoir/"{' aria-current="page"' if current == 'boudoir' else ''}><small>02</small>Le Boudoir</a></li>
-    <li><a href="/#collection"><small>03</small>Les salons</a></li>
-    <li><a href="/#maison"><small>04</small>La Maison</a></li>
-    <li><a href="/journal/"{' aria-current="page"' if current == 'journal' else ''}><small>05</small>Journal</a></li>
-    <li><a href="/#liste"><small>06</small>Liste d'attente</a></li>
-  </ol></nav>
-  <div class="mm-foot">
-    <div class="mm-cats">{''.join(f'<a href="/boutique/#{e(c)}">{e(c)}</a>' for c in SHOP_CATS)}</div>
-    <div class="mm-soc">{''.join(f'<a href="{h}" rel="noopener" aria-label="{BRAND} sur {n}"><i class="fa-brands {ic}" aria-hidden="true"></i></a>' for n, h, ic in SOCIAL)}</div>
-    <p>Livraison offerte · Colis discret · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
-  </div>
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Menu">
+    <div class="m-jour"><a class="m-t" href="/boutique/">La boutique</a><ul>{ray}</ul></div>
+    <div class="m-nuit"><a class="m-t" href="/boudoir/">Le Boudoir</a><ul>{sal}</ul></div>
+    <ul class="m-bas"><li><a href="/guide-des-tailles/">Ma taille</a></li><li><a href="/journal/">Journal</a></li><li><a href="/#liste">Liste d’attente</a></li></ul>
+  </nav>
 </div>
+<dialog class="envies" aria-labelledby="env-t"><div class="env-h"><h2 id="env-t">Mes envies</h2><button type="button" class="x" aria-label="Fermer">×</button></div>
+  <ul class="env-l"></ul>
+  <p class="env-v">Rien pour l’instant. Touchez le cœur d’une pièce pour la retrouver ici.</p>
+</dialog>
 """
 
-LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
-BOX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>'
-SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>'
-SWAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>'
+def waitlist():
+    return """<section class="liste" id="liste" aria-labelledby="liste-t">
+  <h2 id="liste-t">Prévenez-moi à l’ouverture</h2>
+  <div><p>Le paiement en ligne arrive. Laissez votre e-mail : vous serez la première informée, avec les offres de lancement.</p>
+  <form class="wl" novalidate>
+    <label class="sr" for="wl-e">Adresse e-mail</label>
+    <input id="wl-e" type="email" name="email" placeholder="Votre adresse e-mail" autocomplete="email" required>
+    <button type="submit">M’inscrire</button>
+  </form>
+  <p class="msg" role="status"></p>
+  <p class="petit">Un e-mail de temps en temps, désinscription en un clic. <a href="/confidentialite/">Vos données</a></p></div>
+</section>
+"""
 
 def footer():
-    soc = ''.join(f'<a href="{h}" rel="noopener" aria-label="{BRAND} sur {n}" title="{n}"><i class="fa-brands {ic}" aria-hidden="true"></i></a>' for n, h, ic in SOCIAL)
+    soc = ''.join(f'<li><a href="{h}" rel="noopener">{n}</a></li>' for n, h in SOCIAL)
     pay = ''.join(f'<li>{p}</li>' for p in ['CB', 'Visa', 'Mastercard', 'American Express', 'Apple Pay', 'Google Pay'])
-    return f"""<footer class="site">
-<div class="wrap">
-  <div class="f-grid">
-    <div>
-      {LOGO}
-      <p style="max-width:34ch;margin:18px 0 0">Lingerie de séduction. Dentelle, satin et transparences.</p>
-      <div class="social" aria-label="Réseaux sociaux">{soc}</div>
+    ray = ''.join(f'<li><a href="/boutique/{r[2]}/">{e(r[1])}</a></li>' for r in C.RAYONS)
+    sal = ''.join(f'<li><a href="/boudoir/#{anchor(k)}">{e(n)}</a></li>' for k, n in C.SALONS)
+    return f"""<footer class="pied">
+  <div class="p-in">
+    <div class="p-nom"><i aria-hidden="true"></i><span class="sr">{BRAND}</span></div>
+    <div class="p-cols">
+      <div><h3>La boutique</h3><ul>{ray}</ul></div>
+      <div><h3>Le Boudoir</h3><ul>{sal}</ul></div>
+      <div><h3>Conseils</h3><ul><li><a href="/guide-des-tailles/">Trouver ma taille</a></li><li><a href="/journal/laver-lingerie-en-dentelle/">Laver la dentelle</a></li><li><a href="/journal/entretenir-lingerie-en-soie/">Entretenir le satin</a></li><li><a href="/journal/offrir-de-la-lingerie-guide-cadeau/">Offrir de la lingerie</a></li><li><a href="/journal/">Tout le Journal</a></li></ul></div>
+      <div><h3>Aide</h3><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li>{soc}<li><a href="/cgv/">Conditions de vente</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li></ul></div>
     </div>
-    <div><h3>La Maison</h3><ul><li><a href="/boutique/">Boutique</a></li><li><a href="/#collection">La galerie</a></li><li><a href="/#maison">Notre histoire</a></li><li><a href="/#rituel">Le rituel</a></li><li><a href="/#liste">Liste d'attente</a></li></ul></div>
-    <div><h3>Journal</h3><ul><li><a href="/journal/">Tous les articles</a></li><li><a href="/journal/comment-choisir-sa-taille-de-soutien-gorge/">Guide des tailles</a></li><li><a href="/journal/entretenir-lingerie-en-soie/">Entretien de la soie</a></li><li><a href="/journal/offrir-de-la-lingerie-guide-cadeau/">Offrir de la lingerie</a></li></ul></div>
-    <div><h3>Aide</h3><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><a href="/cgv/">Conditions de vente</a></li></ul></div>
+    <div class="p-conf"><ul class="secure"><li>Paiement sécurisé</li><li>Connexion chiffrée HTTPS</li><li>Colis discret</li><li>Échange de taille</li></ul><ul class="pay" aria-label="Moyens de paiement">{pay}</ul></div>
+    <div class="p-fin"><span>© 2026 {BRAND}. Tous droits réservés.</span><span>Créé par <a href="https://www.iaiser.fr/" title="iAiser, création de sites web et IA">iAiser</a> ©</span></div>
   </div>
-  <div class="trust">
-    <ul class="pay" aria-label="Moyens de paiement acceptés">{pay}</ul>
-    <ul class="secure">
-      <li>{LOCK}Paiement 100 % sécurisé</li>
-      <li>{SHIELD}Connexion chiffrée HTTPS</li>
-      <li>{BOX}Envoi discret</li>
-      <li>{SWAP}Échange de taille</li>
-    </ul>
-  </div>
-  <div class="legal">
-    <span>© 2026 {BRAND}. Tous droits réservés.</span>
-    <span class="made">Créé par <a href="https://www.iaiser.fr/" title="iAiser, création de sites web et IA"><b>iAiser</b></a> ©</span>
-  </div>
-</div>
 </footer>
 <script src="/assets/site.js?v={JS_V}" defer></script>
 </body>
 </html>
 """
 
-def waitlist(title='Soyez la première à <em>découvrir</em> la collection.'):
-    return f"""<section class="sec waitlist" id="liste" aria-labelledby="liste-t">
-<div class="wrap inner">
-  <div class="eyebrow">Liste d'attente</div>
-  <h2 id="liste-t">{title}</h2>
-  <p>Les nouveautés et les offres de lancement en avant-première. Un e-mail de temps en temps, jamais plus.</p>
-  <form class="wl" novalidate>
-    <label class="sr" for="email-{abs(hash(title))%999}">Adresse e-mail</label>
-    <input id="email-{abs(hash(title))%999}" type="email" name="email" placeholder="Votre adresse e-mail" autocomplete="email" required>
-    <button type="submit">M'inscrire</button>
-  </form>
-  <div class="msg" role="status"></div>
-  <p class="consent">En vous inscrivant, vous acceptez de recevoir nos e-mails. Désinscription en un clic. Voir notre <a href="/confidentialite/">politique de confidentialité</a>.</p>
-</div>
-</section>
+# ---------- Cartes produit ----------
+def forme(p):
+    return 'haut' if p['cat'] in ('Nuisettes', 'Kimonos', 'Pyjamas') or p.get('sub') in ('Jarretelles', 'Corsets', 'Bodies', 'Nuits') and p['cat'] == 'Le Boudoir' else 'carre'
+
+def card(p, eager=False):
+    pr, im, co = sell_price(p['cost']), T(p['images'][0], 640), coloris(p)
+    st = f' style="--z:{p["zoom"]}"' if p.get('zoom') else ''
+    dots = ''.join(f'<i style="--c:{h}" title="{n}"></i>' for k, n, h, _ in FAMILLES if k in co) if len(co) > 1 else ''
+    return f"""<article class="pc {forme(p)}{' contain' if p.get('fit') == 'contain' else ''}" data-slug="{p['slug']}" data-cat="{e(p['cat'])}" data-sub="{e(p.get('sub', ''))}" data-prix="{pr:.2f}" data-co="{e(json.dumps(co, separators=(',', ':')))}"{' data-m hidden' if p.get('masque') else ''}>
+  <a href="/produit/{p['slug']}/"><span class="ph"{st}><img src="{e(im)}" alt="" {'fetchpriority="high"' if eager else 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer"></span>
+  <span class="t"><b>{e(p['name'])}</b><span class="prix">{euros(pr)}</span></span></a>
+  <span class="dots" aria-hidden="true">{dots}</span>
+  <button type="button" class="coeur" aria-pressed="false" aria-label="Garder {e(p['name'])} dans mes envies" data-slug="{p['slug']}" data-name="{e(p['name'])}" data-price="{euros(pr)}" data-img="{e(im)}">{COEUR}</button>
+</article>"""
+
+def outils(pool, tri=True):
+    fam = set(k for p in pool if not p.get('masque') for k in coloris(p))
+    sw = ''.join(f'<button type="button" data-c="{k}" aria-pressed="false" style="--c:{h}"><i></i><span>{n}</span></button>' for k, n, h, _ in FAMILLES if k in fam)
+    t = '<label class="tri">Trier <select><option value="">Notre sélection</option><option value="up">Prix croissant</option><option value="down">Prix décroissant</option></select></label>' if tri else ''
+    return f'<div class="outils"><div class="couleurs" role="group" aria-label="Voir les pièces dans une couleur">{sw}</div>{t}<p class="res" role="status"></p></div>'
+
+def rail(cur):
+    a = f'<a href="/boutique/"{" aria-current=page" if cur == "" else ""}>Tout</a>'
+    a += ''.join(f'<a href="/boutique/{r[2]}/"{" aria-current=page" if cur == r[0] else ""}>{e(r[1])}</a>' for r in C.RAYONS)
+    return f'<nav class="rail" aria-label="Rayons">{a}</nav>'
+
+def itemlist(ps):
+    return {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/produit/{p['slug']}/", "name": p['name']} for i, p in enumerate(ps)]}
+def fil(*l):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(l)]}
+
+def shop():
+    vis = [p for p in SHOP if not p['masque']]
+    secs = ''
+    for k, titre, slug, phrase in C.RAYONS:
+        ps = [p for p in SHOP if p['cat'] == k]
+        secs += f"""<section class="rayon" id="{slug}" data-rayon="{e(k)}" aria-labelledby="r-{slug}">
+  <header><h2 id="r-{slug}"><a href="/boutique/{slug}/">{e(titre)}</a></h2><p>{phrase}</p></header>
+  <div class="grille">{''.join(card(p) for p in ps)}</div>
+</section>"""
+    body = f"""<body class="p-shop">
+{nav('boutique')}
+<main id="contenu">
+  <header class="tete"><h1>La boutique</h1><p>La lingerie de tous les jours, le satin du soir et de quoi bien dormir. Les pièces transparentes et les jarretelles vous attendent au <a href="/boudoir/">Boudoir</a>.</p></header>
+  <div class="barre">{rail('')}{outils(SHOP, False)}</div>
+  {secs}
+  <p class="vide" hidden>Aucune pièce de la boutique n’existe dans cette couleur.</p>
+</main>
 """
+    write('boutique/index.html', head(f'Boutique : ensembles, soutiens-gorge, nuisettes et kimonos | {BRAND}', 'La boutique Eve Marly, rayon par rayon : ensembles en dentelle, soutiens-gorge, bodies, nuisettes, kimonos en satin et pyjamas. Livraison offerte et suivie.', '/boutique/', extra_ld=[itemlist(vis)]) + body + footer())
+    for k, titre, slug, phrase in C.RAYONS:
+        ps = [p for p in SHOP if p['cat'] == k]
+        body = f"""<body class="p-shop p-rayon">
+{nav('boutique')}
+<main id="contenu">
+  <header class="tete"><h1>{e(titre)}</h1><p>{phrase}</p></header>
+  <div class="barre">{rail(k)}{outils(ps)}</div>
+  <section class="rayon" data-rayon="{e(k)}" aria-label="{e(titre)}"><div class="grille">{''.join(card(p, i < 4) for i, p in enumerate(ps))}</div></section>
+  <p class="vide" hidden>Aucune pièce de ce rayon n’existe dans cette couleur. <a href="/boutique/">Voir toute la boutique</a></p>
+</main>
+"""
+        write(f'boutique/{slug}/index.html', head(f'{titre} | {BRAND}', f'{titre} {BRAND}. {phrase} Livraison offerte, suivie et discrète.', f'/boutique/{slug}/', extra_ld=[itemlist([p for p in ps if not p['masque']]), fil(('Accueil', '/'), ('Boutique', '/boutique/'), (titre, f'/boutique/{slug}/'))]) + body + footer())
 
-PRODUCTS = [
-    ('Balconnet Aube', 'Dentelle Leavers', '180 €', 'p-balconnet'),
-    ('Culotte Aube', 'Dentelle et tulle', '85 €', 'p-culotte'),
-    ('String Aube', 'Dentelle et tulle', '75 €', 'p-string'),
-    ('Body Minuit', 'Dentelle Leavers', '260 €', 'p-body'),
-    ('Nuisette Lune', 'Soie', '290 €', 'p-nuisette'),
-    ('Kimono Lune', 'Soie', '390 €', 'p-kimono'),
-]
+AGE_GATE = """<div class="gate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="ag-t" hidden>
+  <div class="ag"><h2 id="ag-t">Le Boudoir est réservé aux adultes</h2><p>Cette collection montre de la lingerie transparente, portée. Avez-vous 18 ans ou plus ?</p>
+  <div><button class="bt plein" type="button" id="ag-yes">Oui, j’entre</button><a class="bt" href="/boutique/">Non, voir la boutique</a></div></div>
+</div>"""
 
-# Le portant : (clé, nom, matière, prix, phrase, image, largeur px, hauteur px, a son propre cintre)
-RACK = [
-    ('kimono', 'Kimono en satin', 'Satin', 'Bientôt', "Un kimono long et fluide, manches larges et ceinture assortie.", 458, 900, True),
-    ('balconnet', 'Soutien-gorge en dentelle', 'Dentelle', 'Bientôt', "Un soutien-gorge en dentelle noire, armatures fines et anneaux dorés.", 967, 760, False),
-    ('body', 'Body en dentelle', 'Dentelle et tulle', 'Bientôt', "Un body en dentelle et tulle, qui se porte aussi sous une veste.", 346, 760, False),
-    ('culotte', 'Culotte en dentelle', 'Dentelle et tulle', 'Bientôt', "Une culotte bordée de festons, assortie au soutien-gorge.", 904, 760, False),
-    ('nuisette', 'Nuisette en satin', 'Satin', 'Bientôt', "Une nuisette en satin champagne, bordée de dentelle au décolleté et à l'ourlet.", 427, 900, True),
-    ('string', 'String en dentelle', 'Dentelle et tulle', 'Bientôt', "Un string en dentelle et tulle.", 862, 760, False),
-]
-# hauteur affichée (px, desktop) de chaque pièce
-RACK_H = {'kimono': 560, 'balconnet': 250, 'body': 430, 'culotte': 235, 'nuisette': 470, 'string': 215}
+def boudoir():
+    ray = ''.join(f'<a href="#{anchor(k)}">{e(n)}</a>' for k, n in C.SALONS)
+    secs = ''.join(f"""<section class="rayon" id="{anchor(k)}" data-salon="{e(k)}" aria-labelledby="s-{anchor(k)}">
+  <header><h2 id="s-{anchor(k)}">{e(n)}</h2></header>
+  <div class="grille">{''.join(card(p) for p in BOUDOIR if p['sub'] == k)}</div>
+</section>""" for k, n in C.SALONS)
+    body = f"""<body class="nuit p-boudoir">
+{nav('boudoir')}
+{AGE_GATE}
+<main id="contenu">
+  <section class="alcove"><img src="/img/ines/deux-pieces.webp" alt="Inès en ensemble de dentelle bordeaux et kimono de satin, dans un salon aux murs rouges" width="781" height="974" fetchpriority="high">
+    <div><h1>Le Boudoir</h1><p>Jarretelles, corsets, tulle brodé et dentelle qui ne cache presque rien. Tout ce que la boutique ne montre pas.</p></div></section>
+  <div class="barre"><nav class="rail" aria-label="Collections du Boudoir">{ray}</nav>{outils(BOUDOIR, False)}</div>
+  {secs}
+  <p class="vide" hidden>Aucune pièce du Boudoir n’existe dans cette couleur.</p>
+</main>
+"""
+    write('boudoir/index.html', head(f'Le Boudoir : jarretelles, corsets et dentelle transparente | {BRAND}', 'Le Boudoir Eve Marly : parures à jarretelles, corsets, tulle brodé, dentelle transparente, bodies et babydolls. Réservé aux adultes. Livraison offerte et discrète.', '/boudoir/', extra_ld=[itemlist(BOUDOIR)], theme='#33060f') + body + footer())
 
-HANGER = '<svg class="hanger" viewBox="0 0 200 90" aria-hidden="true"><path d="M100 6c-9 0-14 7-12 14 1.6 5.6 7 7 12 9.5V40M100 40L14 78h172z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg>'
-
-def rack_html():
-    items = ''
-    for i, (k, n, m, p, d, w, h, own, ) in enumerate(RACK):
-        dh = RACK_H[k]
-        dw = round(w * (dh / h))
-        hanger = '' if own else HANGER
-        items += f"""<li class="piece{' own' if own else ''}" style="--w:{dw}px;--h:{dh}px">
-  <button type="button" class="swing" data-i="{i}" aria-label="{e(n)}, {e(m)}, {p}. Voir le détail" aria-haspopup="dialog">
-    {hanger}<img src="/img/rack/{k}.webp" alt="" width="{w}" height="{h}" loading="lazy" decoding="async">
-  </button>
-  <span class="tagline"><b>{e(n)}</b><small>{p}</small></span>
-</li>"""
-    data = json.dumps([{"k": k, "n": n, "m": m, "p": p, "d": d, "w": w, "h": h} for k, n, m, p, d, w, h, own in RACK], ensure_ascii=False)
-    return f"""<section class="rack-sec" id="collection" aria-labelledby="coll-t">
-  <div class="rack-head wrap">
-    <div><div class="eyebrow">Première collection</div><h2 id="coll-t">Le <em>portant</em></h2></div>
-    <p class="note">Passez la souris sur une pièce, cliquez pour la découvrir. Visuels provisoires.</p>
-  </div>
-  <div class="rack-stage">
-    <div class="rack-word" aria-hidden="true">{BRAND.upper()}</div>
-    <div class="rail" aria-hidden="true"></div>
-    <ul class="rack" role="list">{items}</ul>
-  </div>
-  <dialog class="piece-dlg" aria-labelledby="dlg-n">
-    <div class="dlg-in">
-      <div class="dlg-img"><img src="" alt=""></div>
-      <div class="dlg-txt">
-        <div class="eyebrow" id="dlg-m"></div>
-        <h3 id="dlg-n"></h3>
-        <p class="dlg-p"></p>
-        <p class="dlg-d"></p>
-        <p class="note">Visuel provisoire. La boutique ouvre bientôt.</p>
-        <a class="btn" href="#liste" data-close>Rejoindre la liste d'attente</a>
-      </div>
-      <button type="button" class="dlg-x" aria-label="Fermer" data-close>×</button>
+# ---------- Fiche produit ----------
+def pdp(p, tpl=False):
+    """tpl=True : modèle à trous rempli par le Worker pour les produits ajoutés dans l'administration."""
+    bd = p['cat'] == 'Le Boudoir'
+    path = f"/produit/{p['slug']}/"
+    pr = 0 if tpl else sell_price(p['cost'])
+    prix, prixn = ('%%PRICE%%', '%%PRICEN%%') if tpl else (euros(pr), f'{pr:.2f}')
+    N = '%%NAME%%' if tpl else e(p['name']); D = '%%DESC%%' if tpl else e(p['desc'])
+    im = p['images']; big = im[0] if tpl else T(im[0], 960)
+    if tpl: thumbs, colors, sizes, details = '%%THUMBS%%', '%%COLORS%%', '%%SIZES%%', '%%DETAILS%%'
+    else:
+        thumbs = ''.join(f'<button type="button" class="thumb" data-src="{e(T(u, 960))}" aria-label="Photo {i+1}"><img src="{e(T(u, 220))}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>' for i, u in enumerate(im))
+        def chip(c):
+            n, u = (c, '') if isinstance(c, str) else (c['n'], c.get('img', ''))
+            n2 = re.sub(r' (\d+)$', r', version \1', n) if not n.startswith('Modèle') else n
+            sw = f'<i class="sw" style="background-image:url({e(T(u, 220))})" aria-hidden="true"></i>' if u else ''
+            return f'<label class="chip{" has-sw" if u else ""}"><input type="radio" name="couleur" value="{e(n)}"' + (f' data-img="{e(T(u, 960))}"' if u else '') + (' checked' if u and u == im[0] else '') + f'><span>{sw}{e(n2)}</span></label>'
+        colors = '<fieldset><legend>Couleur</legend><div class="chips">' + ''.join(map(chip, p['colors'])) + '</div></fieldset>' if p.get('colors') else ''
+        sizes = '<fieldset><legend>Taille <a href="/guide-des-tailles/">Trouver ma taille</a></legend><div class="chips">' + ''.join(f'<label class="chip"><input type="radio" name="taille" value="{e(t)}"><span>{e(t)}</span></label>' for t in p['sizes']) + '</div></fieldset>' if p.get('sizes') else ''
+        details = '<details open><summary>Détails</summary><ul>' + ''.join(f'<li>{e(d)}</li>' for d in p['details']) + '</ul></details>' if p.get('details') else ''
+    if tpl: crumb, crumbs_ld, rel_html = '<a href="/boutique/">Boutique</a> <span>/</span> %%CAT%%', [('Accueil', '/'), ('Boutique', '/boutique/')], ''
+    else:
+        if bd: crumb, up = f'<a href="/boudoir/">Le Boudoir</a> <span>/</span> <a href="/boudoir/#{anchor(p["sub"])}">{e(SALON[p["sub"]])}</a>', ('Le Boudoir', '/boudoir/')
+        else: r = RAYON[p['cat']]; crumb, up = f'<a href="/boutique/">Boutique</a> <span>/</span> <a href="/boutique/{r[2]}/">{e(r[1])}</a>', (r[1], f'/boutique/{r[2]}/')
+        crumbs_ld = [('Accueil', '/'), up, (p['name'], path)]
+        fam = [x for x in (BOUDOIR if bd else SHOP) if x['cat'] == p['cat'] and x.get('sub') == p.get('sub') and (not x['masque'] or x is p)]
+        i = fam.index(p); near = sorted((x for x in fam if x is not p), key=lambda x: abs(fam.index(x) - i))[:4]
+        rel_html = f'<section class="rayon proches" aria-labelledby="rel-t"><header><h2 id="rel-t">Dans le même esprit</h2></header><div class="grille">{"".join(card(x) for x in near)}</div></section>' if near else ''
+    ld = [{"@context": "https://schema.org", "@type": "Product", "name": '%%NAME%%' if tpl else p['name'], "image": ['%%IMG0%%'] if tpl else im, "description": '%%DESC%%' if tpl else p['desc'], "brand": {"@type": "Brand", "name": BRAND},
+           "offers": {"@type": "Offer", "price": prixn, "priceCurrency": "EUR", "availability": "https://schema.org/PreOrder", "url": SITE + path}}, fil(*crumbs_ld)]
+    st = f' style="--z:{p["zoom"]}"' if p.get('zoom') else ''
+    body = f"""<body class="p-fiche{' nuit' if bd else ''}">
+{nav('boudoir' if bd else 'boutique')}
+{AGE_GATE if bd else ''}
+<main id="contenu">
+  <p class="fil">{crumb}</p>
+  <div class="fiche">
+    <div class="gal"><div class="pdp-main"{st}><img src="{e(big)}" alt="{N}" fetchpriority="high" referrerpolicy="no-referrer"></div><div class="pdp-thumbs">{thumbs}</div></div>
+    <div class="infos">
+      <h1>{N}</h1>
+      <p class="pdp-price">{prix}</p>
+      <p class="pdp-desc">{D}</p>
+      <form class="pdp-form" onsubmit="return false">{colors}{sizes}</form>
+      <button type="button" class="bt plein coeur long" aria-pressed="false" data-slug="{p['slug']}" data-name="{N}" data-price="{prix}" data-img="{e(im[0] if tpl else T(im[0], 640))}">{COEUR}<span>Garder dans mes envies</span></button>
+      <p class="note">Le paiement en ligne ouvre très bientôt. <a href="/#liste">Me prévenir à l’ouverture</a></p>
+      <ul class="serv"><li>Livraison offerte et suivie, 7 à 15 jours ouvrés environ</li><li>Colis neutre, sans le nom de la marque</li><li>Échange possible si la taille ne va pas</li></ul>
+      {details}
+      <details><summary>Entretien</summary><p>Lavage à la main à l’eau froide, séchage à plat. Nos conseils pour <a href="/journal/laver-lingerie-en-dentelle/">la dentelle</a> et pour <a href="/journal/entretenir-lingerie-en-soie/">le satin et la soie</a>.</p></details>
     </div>
-  </dialog>
-  <script type="application/json" id="rack-data">{data}</script>
-</section>
-"""
-
-def post_card(a):
-    return f"""<a class="post rv" href="/journal/{a['slug']}/" data-cat="{e(a['cat'])}">
-  <div class="ph"><img src="/img/{a['img']}.webp" alt="" loading="lazy" width="1100" height="614"></div>
-  <span class="cat">{e(a['cat'])} · {a['read']} min</span>
-  <h3>{e(a['title'])}</h3>
-  <p>{e(a['desc'])}</p>
-</a>"""
-
-# ---------- V3 : la galerie, une salle par catégorie ----------
-ROOMS = [
-    ('Porte-jarretelles', 'velours', 'Rouge profond', "Parures coordonnées, jarretelles et transparences."),
-    ('Ensembles', 'laiton', 'Ivoire', "Soutien-gorge et string assortis, dentelle et broderies."),
-    ('Soutiens-gorge', 'bois', 'Rose poudré', "Balconnets, triangles et emboîtants en dentelle."),
-    ('Bodies', 'fer', 'Noir', "Dentelle fine, à porter dessous ou le soir sous une veste."),
-    ('Nuisettes', 'sauge', 'Champagne', "Satin fluide, robes de nuit et bordures de dentelle."),
-    ('Kimonos', 'arche', 'Bordeaux', "Satin, à nouer ou à laisser glisser."),
-    ('Culottes', 'poudre', 'Nude', "Strings et culottes en dentelle."),
-    ('Pyjamas', 'cuivre', 'Prune', "Pyjashorts en satin et dentelle."),
-]
-
-def room_id(cat):
-    return 'salle-' + cat.lower().replace(' ', '-')
-
-LAYOUTS = {'Porte-jarretelles': 'fan', 'Ensembles': 'gal', 'Soutiens-gorge': 'cols', 'Bodies': 'mos',
-           'Nuisettes': 'gal', 'Kimonos': 'fan', 'Culottes': 'mos', 'Pyjamas': 'mos'}
-HINTS = {'mos': 'Survolez les pièces', 'gal': 'Défilez : la salle se traverse', 'fan': 'Défilez : les cartes se déploient', 'cols': 'Défilez : les colonnes se croisent', 'ring': 'Défilez : le carrousel tourne'}
-
-def frame(pr, i, extra=''):
-    price = euros(sell_price(pr['cost']))
-    return f"""<a class="fr" style="--i:{i}{extra}" href="/produit/{pr['slug']}/" aria-label="{e(pr['name'])}, {price}">
-  <span class="ph"><img src="{e(pr['images'][0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
-  <span class="cartel"><b>{e(pr['name'])}</b><small>{price}</small></span>
-</a>"""
-
-def dressing_html():
-    P = PRODUCTS_DATA
-    rooms, chips, navl = '', '', ''
-    for n, (cat, style, mat, line) in enumerate(ROOMS, 1):
-        prods = [x for x in P if x['cat'] == cat]
-        if not prods: continue
-        rid = room_id(cat)
-        show = prods[:12]
-        cards = ''.join(frame(pr, i) for i, pr in enumerate(show))
-        rooms += f"""<section class="room l-row" id="{rid}" data-lay="row" aria-labelledby="{rid}-t">
-  <div class="wrap row-head">
-    <div><div class="eyebrow">Salon {n:02d}</div><h2 id="{rid}-t">{e(cat)}</h2><p>{e(line)}</p></div>
-    <div class="row-ctl"><button type="button" class="row-btn" data-dir="-1" aria-label="Pièces précédentes">←</button><button type="button" class="row-btn" data-dir="1" aria-label="Pièces suivantes">→</button><a class="btn" href="/boutique/#{e(cat)}">Voir les {len(prods)} pièces</a></div>
   </div>
-  <div class="rtrack" tabindex="0" aria-label="{e(cat)} : défilement horizontal">{cards}
-    <a class="row-end" href="/boutique/#{e(cat)}"><span>Tout le salon<br><em>{e(cat)}</em><small>{len(prods)} pièces</small></span></a>
-  </div>
-  <div class="wrap"><div class="row-bar" aria-hidden="true"><b></b></div></div>
-</section>
+  {rel_html}
+</main>
 """
-        chips += f'<li><a href="#{rid}">{e(cat)}</a></li>'
-        navl += f'<li><a href="#{rid}"><i></i><span>{e(cat)}</span></a></li>'
-    return f"""<div class="dressing" id="collection">
-<section class="dress-intro" aria-labelledby="dr-t">
-  <div class="wrap">
-    <div class="eyebrow">Les collections</div>
-    <h2 id="dr-t">Les collections, <em>salon par salon.</em></h2>
-    <p>Un salon par collection. Faites glisser les pièces, cliquez pour ouvrir la fiche.</p>
-    <ul class="dress-chips">{chips}</ul>
+    ti = f"%%NAME%% | {BRAND}" if tpl else f"{p['name']} | {BRAND}"
+    return head(ti, '%%DESC%%' if tpl else p['desc'][:155], path, img=im[0], kind='product', extra_ld=ld, theme='#33060f' if bd else '#fbf4f4') + body + footer()
+
+def fiches():
+    d = os.path.join(ROOT, 'produit'); shutil.rmtree(d, ignore_errors=True)
+    for p in SHOP + BOUDOIR: write(f"produit/{p['slug']}/index.html", pdp(p))
+    for old, new in C.DOUBLONS.items():
+        u = f'/produit/{new}/'
+        write(f'produit/{old}/index.html', f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>{BRAND}</title><link rel="canonical" href="{SITE}{u}"><meta http-equiv="refresh" content="0;url={u}"></head><body><p><a href="{u}">Cette pièce a changé d’adresse.</a></p></body></html>')
+    h = pdp(dict(slug='%%SLUG%%', name='', cat='', cost=0, images=['%%IMG0%%'], desc=''), tpl=True)
+    for k in ('THUMBS', 'COLORS', 'SIZES', 'DETAILS', 'PRICE', 'PRICEN', 'NAME', 'IMG0', 'SLUG', 'CAT', 'DESC'): assert f'%%{k}%%' in h, k
+    write('assets/fiche-modele.txt', h)
+    cat = [dict(slug=p['slug'], name=p['name'], cat=p['cat'], price=sell_price(p['cost']), img=p['images'][0]) for p in SHOP + BOUDOIR]
+    write('assets/catalogue.json', json.dumps(dict(cats=['Porte-jarretelles'] + [r[0] for r in C.RAYONS] + ['Le Boudoir'], products=cat), ensure_ascii=False))
+
+# ---------- Ma taille ----------
+def calc():
+    return """<form class="calc" onsubmit="return false" aria-label="Calculer ma taille de soutien-gorge">
+  <div class="c-ch"><label for="c-d">Sous la poitrine <output id="c-do">75 cm</output></label><input id="c-d" type="range" min="63" max="102" value="75"></div>
+  <div class="c-ch"><label for="c-p">Au plus fort de la poitrine <output id="c-po">90 cm</output></label><input id="c-p" type="range" min="74" max="130" value="90"></div>
+  <div class="c-r" aria-live="polite"><p>Votre taille de départ</p><strong id="c-t">90B</strong><p id="c-s"></p><a class="bt" id="c-l" href="/boutique/soutiens-gorge/">Voir les soutiens-gorge</a></div>
+</form>"""
+
+def tailles():
+    body = f"""<body class="p-taille">
+{nav('tailles')}
+<main id="contenu">
+  <header class="tete"><h1>Trouver ma taille</h1><p>Un mètre ruban, deux mesures, et une taille de départ. L’essayage a toujours le dernier mot.</p></header>
+  {calc()}
+  <div class="prose">
+    <h2>Bien prendre les deux mesures</h2>
+    <ol><li><strong>Sous la poitrine</strong> : le mètre bien à l’horizontale, ajusté sans serrer. Expirez avant de lire.</li><li><strong>Au plus fort de la poitrine</strong> : sans écraser, toujours à l’horizontale, avec un soutien-gorge non rembourré.</li></ol>
+    <h2>Quand la fiche indique S, M, L ou 34, 36, 38</h2>
+    <p>Certaines pièces utilisent des tailles internationales. Voici les correspondances les plus courantes ; en cas de doute, fiez-vous aux tailles proposées sur la fiche.</p>
+    <div class="tablewrap"><table><thead><tr><th>Lettre</th><th>Tour français</th><th>Tour international</th></tr></thead><tbody><tr><td>S</td><td>85</td><td>32 ou 70</td></tr><tr><td>M</td><td>90</td><td>34 ou 75</td></tr><tr><td>L</td><td>95</td><td>36 ou 80</td></tr><tr><td>XL</td><td>100</td><td>38 ou 85</td></tr></tbody></table></div>
+    <p>Les tours notés 70, 75, 80 sont des tours européens : ajoutez 15 pour retrouver votre tour français. Un 75B européen est un 90B français.</p>
+    <p><a href="/journal/comment-choisir-sa-taille-de-soutien-gorge/">Lire le guide complet, avec les signes à vérifier à l’essayage</a></p>
   </div>
-</section>
-<nav class="dress-nav" aria-label="Les salles"><ol>{navl}</ol></nav>
-{rooms}</div>
+</main>
 """
+    write('guide-des-tailles/index.html', head(f'Trouver ma taille de soutien-gorge | {BRAND}', 'Calculez votre taille de soutien-gorge avec deux mesures, et convertissez les tailles européennes et internationales.', '/guide-des-tailles/') + body + footer())
 
-def v2img(name, fallback):
-    return f'/img/v2/{name}.webp' if os.path.exists(os.path.join(ROOT, 'img', 'v2', name + '.webp')) else fallback
-
+# ---------- Accueil ----------
 def home():
-    scenes = [
-        ('h2', 'Eve Marly · Maison de lingerie', 'Tout commence <em>par un fil.</em>', "L'esprit des ateliers de couture parisiens, en cinq tableaux.", None),
-        ('h2', 'La matière', 'Puis vient <em>la dentelle.</em>', 'Fine, souple, presque impalpable.', None),
-        ('h2', 'Le dessin', 'Une ligne, <em>un geste.</em>', 'Le croquis fixe la coupe ; la main la précise.', None),
-        ('h2', 'La pièce', 'La création <em>prend corps.</em>', 'Dentelle, satin, transparences : chaque détail compte.', None),
-        ('h2', 'La collection', 'À vous <em>de la porter.</em>', 'Parures, bodies, nuisettes et kimonos vous attendent.', ('#collection', 'Découvrir la collection')),
-    ]
-    sc = ''
-    for tag, eb, t, p, cta in scenes:
-        btn = f'<a class="btn" href="{cta[0]}">{cta[1]}</a>' if cta else ''
-        sc += f'<div class="scene"><div class="eyebrow">{eb}</div><{tag}>{t}</{tag}><p>{p}</p>{btn}</div>\n'
-    dots = ''.join(f'<li><button type="button" aria-label="Aller à la scène {i+1}"><i><b></b></i></button></li>' for i in range(5))
-    latest = ''.join(post_card(a) for a in ARTICLES[:3])
-    P = PRODUCTS_DATA
-    first = {}
-    for pr in P: first.setdefault(pr['cat'], pr)
-    cats = ''.join(f'<a class="cat-t rv" href="/boutique/#{e(c)}"><div class="ph"><img src="{e(first[c]["images"][0])}" alt="" loading="lazy" referrerpolicy="no-referrer"></div><span><b>{e(c)}</b><small>{sum(1 for x in P if x["cat"] == c)} pièces</small></span></a>' for c in SHOP_CATS if c in first)
-    seen, feat = set(), []
-    for pr in P[1:] + P[:1]:
-        if pr['cat'] not in seen: seen.add(pr['cat']); feat.append(pr)
-    feat_html = ''.join(product_card(x) for x in feat[:8])
-    pimg = lambda k: P[k]['images'][0] if len(P) > k else '/img/atelier.webp'
-    a_img = v2img('fenetre-p', pimg(0)); b_img = v2img('flatlay', pimg(1)); c_img = v2img('detail-sq', pimg(2))
-    m1 = v2img('fenetre', '/img/atelier.webp'); m2 = v2img('kimono', pimg(30)); m3 = v2img('nuisette', pimg(26))
-    words = ['Dentelle', 'Satin', 'Transparences', 'Porte-jarretelles', 'Kimonos', 'Livraison offerte', 'Colis discret']
-    mq = ''.join(f'{w}<span>✦</span>' for w in words) * 2
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/", "inLanguage": "fr-FR"}]
-    body = f"""<body>
+    par = {p['slug']: p for p in SHOP + BOUDOIR}
+    vit = [('ensembles', 'ensemble-dentelle-rouge'), ('soutiens-gorge', 'soutien-gorge-push-up-rouge'), ('nuisettes', 'nuisette-satin-ivoire'), ('kimonos', 'kimono-rouge-dentelle'), ('bodies', 'body-transparent-manches-longues-bleu-nuit'), ('pyjamas', 'kimono-satin-minuit'), ('culottes', 'culotte-transparente-taille-haute-blanche')]
+    nom = {r[2]: r[1] for r in C.RAYONS}
+    tuiles = ''.join(f'<a class="v v{i}{" contain" if par[s].get("fit") == "contain" else ""}" href="/boutique/{r}/"><span class="ph"><img src="{e(T(par[s]["images"][0], 960 if i == 0 else 640))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span><b>{e(nom[r])}</b></a>' for i, (r, s) in enumerate(vit))
+    coups = ['parure-dentelle-rose-nude', 'body-transparent-dos-nu-blanc', 'soutien-gorge-satin-noir', 'ensemble-brode-push-up-kaki', 'kimono-satin-blanc', 'robe-de-nuit-longue-satin', 'ensemble-nuit-kimono-4-pieces', 'nuisette-satin-noire']
+    sw = ''.join(f'<li><a href="/boutique/?couleur={k}" style="--c:{h}"><i></i>{n}</a></li>' for k, n, h, _ in FAMILLES if k != 'gris')
+    sal = ''.join(f'<li><a href="/boudoir/#{anchor(k)}">{e(n)}</a></li>' for k, n in C.SALONS)
+    posts = ''.join(post_card(a) for a in ARTICLES[:3])
+    body = f"""<body class="home">
 {nav()}
 <main id="contenu">
-<div class="splash" aria-hidden="true"><img src="/img/logo-mono.webp" alt="" width="271" height="546"><span>Eve Marly</span></div>
-<section class="film" data-frames="{FRAMES}" data-d="/film/d/" data-m="/film/m/" aria-label="Le film Eve Marly">
-  <div class="film-stage">
-    <canvas aria-hidden="true"></canvas>
-    <div class="loader" aria-hidden="true"></div>
-    {sc}
-    <a class="film-skip" href="#maison-intro">Passer l’introduction</a>
-    <div class="film-ui"><ol class="dots">{dots}</ol><span class="film-hint" aria-hidden="true">Faites défiler</span></div>
-  </div>
+<section class="seuil" aria-label="Du jour à la nuit">
+  <h1 class="sr">Eve Marly, lingerie du jour à la nuit</h1>
+  <a class="jour" href="/boutique/"><img src="/img/eve/portrait.webp" alt="Ève en kimono de satin ivoire, dans un salon clair" width="797" height="990" fetchpriority="high"><span class="mot" aria-hidden="true">Du jour</span><span class="vers">La boutique</span></a>
+  <a class="nuitee" href="/boudoir/"><img src="/img/ines/portrait.webp" alt="Inès en kimono de satin bleu nuit, dans un salon rouge" width="781" height="974" fetchpriority="high"><span class="mot" aria-hidden="true">à la nuit</span><span class="vers">Le Boudoir</span></a>
 </section>
 
-<section class="hero2" id="maison-intro" aria-labelledby="h-t">
-  <div class="wrap">
-    <div>
-      <div class="eyebrow">Eve Marly · Maison de lingerie</div>
-      <h1 id="h-t">L’élégance <em>à fleur de peau.</em></h1>
-      <p class="intro">Parures en dentelle, porte-jarretelles, bodies et kimonos de satin : une collection choisie pièce à pièce, dans l’esprit des maisons de couture parisiennes.</p>
-      <div class="ctas"><a class="btn solid" href="/boutique/">Découvrir la boutique</a><a class="btn" href="#collection">Entrer dans les salons</a><a class="btn ghost" href="/journal/offrir-de-la-lingerie-guide-cadeau/">Offrir</a></div>
-      <ul class="perks"><li>Livraison offerte et suivie</li><li>Colis discret</li><li>Échange de taille</li></ul>
-    </div>
-    <div class="collage" aria-hidden="true">
-      <img class="a" src="{a_img}" alt="" width="650" height="813">
-      <img class="b" src="{b_img}" alt="" loading="lazy" referrerpolicy="no-referrer">
-      <img class="c" src="{c_img}" alt="" loading="lazy" referrerpolicy="no-referrer">
-      <div class="stamp">Ève<br>pour Eve Marly</div>
-    </div>
-  </div>
-</section>
-<div class="marquee" aria-hidden="true"><div>{mq}</div></div>
-
-<section class="sec egerie" id="eve" aria-labelledby="eve-t">
-  <div class="wrap eg">
-    <div class="eg-txt">
-      <div class="eyebrow">L'égérie</div>
-      <h2 id="eve-t">Ève, <em>le visage de la maison.</em></h2>
-      <p>Parisienne, discrète, attachée aux belles matières : Ève incarne l'esprit d'Eve Marly. Elle présente les collections et partage ses rituels, du premier café en kimono de satin à la robe de nuit du soir.</p>
-      <a class="btn" href="/boutique/">Voir la collection</a>
-    </div>
-    <figure class="eg-a rv"><img src="/img/eve/portrait.webp" alt="Ève en kimono de satin ivoire" loading="lazy" width="797" height="990"></figure>
-    <figure class="eg-b rv"><img src="/img/eve/salon.webp" alt="Ève en kimono de satin bordeaux" loading="lazy" width="1456" height="813"></figure>
-  </div>
+<section class="vitrine" aria-labelledby="vit-t">
+  <header><h2 id="vit-t">La boutique, rayon par rayon</h2><p>Dentelle doublée, satin et maille douce : des pièces à porter sous une chemise, au lit ou au petit déjeuner.</p></header>
+  <div class="mur">{tuiles}</div>
 </section>
 
-<section class="bd-teaser" aria-labelledby="bdt-t">
-  <div class="bdt-imgs" aria-hidden="true">{''.join(f'<img src="{e(p["images"][0])}" alt="" loading="lazy" referrerpolicy="no-referrer">' for p in BOUDOIR_DATA[:5])}</div>
-  <div class="bdt-in">
-    <p class="bd-k">Collection privée · 18+</p>
-    <h2 id="bdt-t">Le <em>Boudoir</em></h2>
-    <p>Jarretelles, corsets et transparences. Derrière le rideau de velours, la collection la plus audacieuse de la maison.</p>
-    <a class="btn solid" href="/boudoir/">Entrer dans le Boudoir</a>
-  </div>
+<section class="teintes" aria-labelledby="tei-t"><h2 id="tei-t">Choisir par couleur</h2><ul>{sw}</ul></section>
+
+<section class="rayon coups" aria-labelledby="cp-t"><header><h2 id="cp-t">Nos préférées en ce moment</h2><p><a href="/boutique/">Voir toute la boutique</a></p></header><div class="grille">{''.join(card(par[s]) for s in coups)}</div></section>
+
+<section class="film" data-frames="{FRAMES}" data-d="/film/d/" data-m="/film/m/" aria-label="Le film : un fil, une porte, un coffret">
+  <div class="film-stage"><canvas aria-hidden="true"></canvas>
+    <p class="scene">Un fil.</p><p class="scene">Une porte entrouverte.</p><p class="scene">Un coffret à ouvrir le soir.</p>
+    <a class="film-skip" href="#boudoir">Passer le film</a></div>
 </section>
 
-{dressing_html()}
-<section class="sec" id="maison" aria-labelledby="maison-t" style="padding-top:20px">
-  <div class="wrap mood">
-    <img class="m1 rv" src="{m1}" alt="Une femme en kimono de satin bordeaux dans un boudoir" loading="lazy">
-    <div class="txt rv"><div class="eyebrow" id="maison-t">La Maison</div><h2>Le goût <em>du détail.</em></h2><p style="margin:0;color:var(--ivoire-dim)">Eve Marly s’inspire de l’élégance parisienne et de l’esprit des ateliers de couture. Nos pièces sont sélectionnées une à une auprès de fabricants partenaires, pour leurs dentelles, leurs finitions et leur tombé.</p><a class="btn" href="/boutique/" style="justify-self:start">Voir la sélection</a></div>
-    <img class="m2 rv" src="{m2}" alt="" loading="lazy" referrerpolicy="no-referrer">
-    <img class="m3 rv" src="{m3}" alt="" loading="lazy" referrerpolicy="no-referrer">
-  </div>
+<section class="porte" id="boudoir" aria-labelledby="po-t">
+  <div class="po-t"><h2 id="po-t">Le Boudoir</h2><p>Jarretelles, corsets, tulle brodé, dentelle transparente. Une collection à part, réservée aux adultes, rangée derrière sa propre porte.</p><ul>{sal}</ul><a class="bt plein" href="/boudoir/">Entrer dans le Boudoir</a></div>
+  <img src="/img/eve/salon.webp" alt="Ève en kimono de satin bordeaux sur un canapé de velours" width="1456" height="813" loading="lazy">
 </section>
 
+<section class="mesure" aria-labelledby="me-t"><header><h2 id="me-t">Quelle est votre taille ?</h2><p>Deux mesures au mètre ruban suffisent pour savoir par où commencer.</p></header>{calc()}</section>
 
-<section class="sec" aria-labelledby="mat-t">
-  <div class="wrap split">
-    <img class="rv" src="{v2img('detail', '/img/dentelle.webp')}" alt="Détail de dentelle noire sur satin" loading="lazy">
-    <div>
-      <div class="eyebrow">Les matières</div>
-      <h2 id="mat-t">Trois matières, choisies <em>pour la peau.</em></h2>
-      <dl class="mat">
-        <div><dt>Dentelle</dt><dd>Florale ou graphique, fine et souple. La matière de la plupart de nos ensembles et bodies.</dd></div>
-        <div><dt>Satin</dt><dd>Fluide et lumineux, pour les nuisettes, les pyjamas et les kimonos.</dd></div>
-        <div><dt>Tulle</dt><dd>Un tulle léger, presque invisible, pour les transparences et les finitions.</dd></div>
-      </dl>
-    </div>
-  </div>
-</section>
+<section class="jrn" aria-labelledby="jr-t"><header><h2 id="jr-t">Le Journal</h2><p><a href="/journal/">Tous les articles</a></p></header><div class="posts">{posts}</div></section>
 
-<section class="sec band-bg" id="rituel" aria-labelledby="rit-t">
-  <div class="wrap">
-    <div class="eyebrow">Le rituel</div>
-    <h2 id="rit-t" style="max-width:16ch">De la sélection <em>jusqu'à vous.</em></h2>
-    <ol class="steps">
-      <li class="rv"><h3>La sélection</h3><p>Des modèles choisis pour leur coupe, leur matière et les avis des clientes.</p></li>
-      <li class="rv"><h3>Le suivi</h3><p>Un numéro de suivi pour chaque commande, livrée en 7 à 15 jours ouvrés environ.</p></li>
-      <li class="rv"><h3>L'envoi discret</h3><p>Un colis neutre, sans le nom de la marque à l'extérieur.</p></li>
-      <li class="rv"><h3>La bonne taille</h3><p>Un guide des tailles précis et un échange simple si la taille ne convient pas.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="jr-t">
-  <div class="wrap">
-    <div class="coll-head">
-      <div><div class="eyebrow">Le Journal</div><h2 id="jr-t">Conseils, matières <em>&amp; féminité</em></h2></div>
-      <a class="btn" href="/journal/">Tous les articles</a>
-    </div>
-    <div class="posts">{latest}</div>
-  </div>
-</section>
-
+<ul class="promesses"><li><b>Livraison offerte</b>Suivie, en 7 à 15 jours ouvrés environ.</li><li><b>Colis discret</b>Neutre, sans le nom de la marque à l’extérieur.</li><li><b>Échange de taille</b>Si la première ne va pas, on en trouve une autre.</li></ul>
 {waitlist()}
 </main>
 """
-    write('index.html', head(f'{BRAND} · Maison de lingerie : dentelle, porte-jarretelles et satin',
-        'Eve Marly, maison de lingerie : parures en dentelle, porte-jarretelles, bodies, nuisettes et kimonos en satin. Livraison offerte, suivie et discrète.',
-        '/', extra_ld=ld, preload=f'<link rel="preload" as="image" href="{a_img}">\n') + body + footer())
+    write('index.html', head(f'{BRAND}, lingerie du jour à la nuit : dentelle, satin et Boudoir', 'Eve Marly : ensembles en dentelle, soutiens-gorge, nuisettes, kimonos en satin, et un Boudoir de jarretelles et corsets. Livraison offerte, suivie et discrète.', '/', extra_ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/", "inLanguage": "fr-FR"}]) + body + footer())
+
+# ---------- Journal ----------
+def post_card(a):
+    return f"""<a class="post" href="/journal/{a['slug']}/" data-cat="{e(a['cat'])}"><img src="/img/{a['img']}.webp" alt="" loading="lazy" width="1100" height="614"><h3>{e(a['title'])}</h3><p>{e(a['cat'])}, {a['read']} min de lecture</p></a>"""
 
 def journal():
-    filt = '<button type="button" data-cat="all" aria-pressed="true">Tous</button>' + ''.join(
-        f'<button type="button" data-cat="{e(c)}" aria-pressed="false">{e(c)}</button>' for c in CATS if any(a['cat'] == c for a in ARTICLES))
-    cards = ''.join(post_card(a) for a in ARTICLES)
-    ld = [{"@context": "https://schema.org", "@type": "Blog", "name": f"Le Journal {BRAND}", "url": SITE + "/journal/",
-           "publisher": {"@type": "Organization", "name": BRAND}},
-          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-              {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
-              {"@type": "ListItem", "position": 2, "name": "Journal", "item": SITE + "/journal/"}]}]
-    body = f"""<body class="page">
+    filt = '<button type="button" data-cat="all" aria-pressed="true">Tous</button>' + ''.join(f'<button type="button" data-cat="{e(c)}" aria-pressed="false">{e(c)}</button>' for c in CATS if any(a['cat'] == c for a in ARTICLES))
+    body = f"""<body class="p-journal">
 {nav('journal')}
-<main id="contenu" class="light">
-  <div class="pagehead">
-    <p class="crumbs"><a href="/">Accueil</a> / Journal</p>
-    <div class="eyebrow">Le Journal</div>
-    <h1>Conseils, matières <em style="color:var(--champagne)">&amp; féminité</em></h1>
-    <p>Guides des tailles, entretien de la soie et de la dentelle, histoire des savoir-faire et idées cadeaux. Par La Maison Eve Marly.</p>
-    <div class="filters" role="group" aria-label="Filtrer par thème">{filt}</div>
-  </div>
-  <div class="wrap"><div class="posts">{cards}</div></div>
-  {waitlist('Recevez nos prochains <em>articles.</em>')}
+<main id="contenu">
+  <header class="tete"><h1>Le Journal</h1><p>Tailles, entretien, matières et idées cadeaux : ce qu’on aimerait savoir avant d’acheter de la lingerie.</p></header>
+  <div class="barre"><div class="rail filters" role="group" aria-label="Filtrer par thème">{filt}</div></div>
+  <div class="jrn"><div class="posts">{''.join(post_card(a) for a in ARTICLES)}</div></div>
+  {waitlist()}
 </main>
 """
-    write('journal/index.html', head(f'Le Journal · Conseils lingerie, soie et dentelle | {BRAND}',
-        'Guides des tailles, entretien de la soie et de la dentelle, morphologie, cadeaux et féminité : les conseils lingerie de La Maison Eve Marly.',
-        '/journal/', extra_ld=ld) + body + footer())
+    write('journal/index.html', head(f'Le Journal : conseils lingerie, soie et dentelle | {BRAND}', 'Guides des tailles, entretien de la soie et de la dentelle, morphologie, cadeaux et féminité : les conseils lingerie de La Maison Eve Marly.', '/journal/', extra_ld=[{"@context": "https://schema.org", "@type": "Blog", "name": f"Le Journal {BRAND}", "url": SITE + "/journal/"}, fil(('Accueil', '/'), ('Journal', '/journal/'))]) + body + footer())
 
 def article(a):
     path = f"/journal/{a['slug']}/"
     others = [x for x in ARTICLES if x['slug'] != a['slug']]
     same = [x for x in others if x['cat'] == a['cat']] + [x for x in others if x['cat'] != a['cat']]
-    rel = ''.join(post_card(x) for x in same[:3])
     d = datetime.date.fromisoformat(a['date'])
     mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][d.month-1]
-    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": a['title'], "description": a['desc'],
-           "image": f"{SITE}/img/{a['img']}.webp", "datePublished": a['date'], "dateModified": a['date'],
-           "inLanguage": "fr-FR", "mainEntityOfPage": SITE + path,
-           "author": {"@type": "Organization", "name": f"La Maison {BRAND}", "url": SITE + "/"},
-           "publisher": {"@type": "Organization", "name": BRAND, "logo": {"@type": "ImageObject", "url": SITE + "/apple-touch-icon.png"}}},
-          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-              {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
-              {"@type": "ListItem", "position": 2, "name": "Journal", "item": SITE + "/journal/"},
-              {"@type": "ListItem", "position": 3, "name": a['title'], "item": SITE + path}]}]
-    body = f"""<body class="page">
+    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": a['title'], "description": a['desc'], "image": f"{SITE}/img/{a['img']}.webp", "datePublished": a['date'], "dateModified": a['date'], "inLanguage": "fr-FR", "mainEntityOfPage": SITE + path,
+           "author": {"@type": "Organization", "name": f"La Maison {BRAND}", "url": SITE + "/"}, "publisher": {"@type": "Organization", "name": BRAND, "logo": {"@type": "ImageObject", "url": SITE + "/apple-touch-icon.png"}}}, fil(('Accueil', '/'), ('Journal', '/journal/'), (a['title'], path))]
+    body = f"""<body class="p-article">
 {nav('journal')}
-<main id="contenu" class="light">
+<main id="contenu">
 <article class="article">
-  <p class="crumbs"><a href="/">Accueil</a> / <a href="/journal/">Journal</a> / {e(a['cat'])}</p>
-  <div class="eyebrow">{e(a['cat'])}</div>
+  <p class="fil"><a href="/journal/">Journal</a> <span>/</span> {e(a['cat'])}</p>
   <h1>{e(a['title'])}</h1>
-  <p class="meta">Par La Maison {BRAND} · <time datetime="{a['date']}">{d.day} {mois} {d.year}</time> · {a['read']} min de lecture</p>
-  <figure class="hero"><img src="/img/{a['img']}.webp" alt="" width="1100" height="614"></figure>
+  <p class="meta">Par La Maison {BRAND}, le <time datetime="{a['date']}">{d.day} {mois} {d.year}</time>. {a['read']} min de lecture.</p>
+  <img class="une" src="/img/{a['img']}.webp" alt="" width="1100" height="614">
   <div class="prose">{a['body']}</div>
-  <aside class="cta-box">
-    <div class="eyebrow">Première collection</div>
-    <h2>Dentelle, satin et tulle, à prix doux.</h2>
-    <a class="btn" href="/boutique/">Découvrir la boutique</a>
-  </aside>
 </article>
-<section class="wrap related" aria-labelledby="rel-t">
-  <h2 id="rel-t" style="font-size:34px;margin:0 0 30px">À lire aussi</h2>
-  <div class="posts">{rel}</div>
-</section>
-<div style="height:100px"></div>
+<section class="jrn" aria-labelledby="rel-t"><header><h2 id="rel-t">À lire ensuite</h2><p><a href="/boutique/">Aller à la boutique</a></p></header><div class="posts">{''.join(post_card(x) for x in same[:3])}</div></section>
 </main>
 """
     write(f"journal/{a['slug']}/index.html", head(f"{a['title']} | {BRAND}", a['desc'], path, img=f"/img/{a['img']}.webp", kind='article', extra_ld=ld) + body + footer())
 
-def simple(path, title, desc, h1, content, robots_index=True):
-    body = f"""<body class="page">
+def simple(path, title, desc, h1, content):
+    body = f"""<body class="p-article">
 {nav()}
-<main id="contenu" class="light">
-<article class="article">
-  <p class="crumbs"><a href="/">Accueil</a> / {e(h1)}</p>
-  <h1>{e(h1)}</h1>
-  <div class="prose">{content}</div>
-</article>
-<div style="height:120px"></div>
-</main>
+<main id="contenu"><article class="article"><h1>{e(h1)}</h1><div class="prose">{content}</div></article></main>
 """
-    write(path.strip('/') + '/index.html' if path != '/404' else '404.html', head(title, desc, path) + body + footer())
+    write(path.strip('/') + '/index.html', head(title, desc, path) + body + footer())
 
 def legal():
     simple('/mentions-legales/', f'Mentions légales | {BRAND}', f'Mentions légales du site evemarly.com, édité par {BRAND}.', 'Mentions légales', f"""
@@ -554,239 +460,34 @@ def legal():
 <h2>Destinataires</h2>
 <p>Vos données ne sont ni vendues ni louées. Elles sont stockées chez notre hébergeur, Cloudflare, et pourront être transmises à notre prestataire d'envoi d'e-mails, uniquement pour vous écrire.</p>
 <h2>Cookies</h2>
-<p>Ce site n'utilise pas de cookies publicitaires ni de traceurs de mesure d'audience. Aucun bandeau de consentement n'est donc nécessaire à ce jour. Si cela change, cette page sera mise à jour et votre accord vous sera demandé.</p>
+<p>Ce site n'utilise aucun cookie publicitaire. Nous mesurons les visites avec notre propre outil, sans cookie et sans conserver votre adresse IP. La liste « Mes envies » et la confirmation de votre âge restent enregistrées dans votre navigateur : elles ne nous sont pas transmises.</p>
 <h2>Vos droits</h2>
 <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition, de limitation et de portabilité de vos données. Pour les exercer, écrivez à <a href="mailto:{EMAIL}">{EMAIL}</a>. Vous pouvez aussi introduire une réclamation auprès de la CNIL (cnil.fr).</p>
-<p>Dernière mise à jour : 11 novembre 2026.</p>
+<p>Dernière mise à jour : 23 décembre 2026.</p>
 """)
     simple('/cgv/', f'Conditions générales de vente | {BRAND}', f'Conditions générales de vente de la boutique {BRAND}.', 'Conditions générales de vente', f"""
 <p>La boutique {BRAND} n'est pas encore ouverte : aucune vente n'est réalisée sur ce site pour le moment.</p>
 <p>Les conditions générales de vente complètes (prix, commande, paiement sécurisé, livraison, droit de rétractation de 14 jours, échanges, garanties légales) seront publiées sur cette page avant l'ouverture de la boutique.</p>
 <p>Pour toute question : <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 """)
-    body = f"""<body class="page">
+    body = f"""<body class="p-article">
 {nav()}
-<main id="contenu" class="light">
-<article class="article" style="text-align:center;padding-top:60px">
-  <div class="eyebrow">Erreur 404</div>
-  <h1>Cette page s'est perdue en chemin.</h1>
-  <p style="color:var(--ivoire-dim)">L'adresse n'existe pas ou a changé. Revenez à l'accueil ou parcourez le Journal.</p>
-  <p style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px"><a class="btn" href="/">Accueil</a><a class="btn" href="/journal/">Le Journal</a></p>
-</article>
-<div style="height:120px"></div>
-</main>
+<main id="contenu"><article class="article perdu"><h1>Cette page n’existe plus</h1><p>L’adresse a changé, ou la pièce a été retirée.</p><p><a class="bt plein" href="/boutique/">Aller à la boutique</a> <a class="bt" href="/">Accueil</a></p></article></main>
 """
-    write('404.html', head(f'Page introuvable | {BRAND}', 'Cette page est introuvable.', '/404') .replace('index, follow', 'noindex, follow') + body + footer())
-
-
-# ---------- Boutique ----------
-import math
-PRODUCTS_DATA = json.load(open(os.path.join(os.path.dirname(__file__), 'products.json'), encoding='utf-8'))
-SHOP_CATS = ['Porte-jarretelles', 'Ensembles', 'Soutiens-gorge', 'Bodies', 'Nuisettes', 'Kimonos', 'Culottes', 'Pyjamas']
-COEF = 2.5
-BOUDOIR_DATA = json.load(open(os.path.join(os.path.dirname(__file__), 'boudoir.json'), encoding='utf-8'))
-BOUDOIR_SUBS = ['Jarretelles', 'Corsets', 'Bodies', 'Transparences', 'Nuits', 'Accessoires']
-PRODUCTS_DATA.sort(key=lambda p: SHOP_CATS.index(p['cat']) if p['cat'] in SHOP_CATS else 99)
-
-def sell_price(cost):
-    """Prix de vente = coût (produit + livraison) × 2,5, arrondi à x,90 €."""
-    return max(9.9, math.ceil(cost * COEF) - 0.10)
-
-def euros(v):
-    return f"{v:.2f}".replace('.', ',') + ' €'
-
-def product_card(pr):
-    return f"""<a class="card rv" href="/produit/{pr['slug']}/" data-cat="{e(pr['cat'])}" data-price="{sell_price(pr['cost']):.2f}">
-  <div class="ph"><img src="{e(pr['images'][0])}" alt="{e(pr['name'])}" loading="lazy" referrerpolicy="no-referrer"></div>
-  <div class="meta"><h3>{e(pr['name'])}<small>{e(pr['cat'])}</small></h3><span class="price">{euros(sell_price(pr['cost']))}</span></div>
-</a>"""
-
-def shop():
-    if not PRODUCTS_DATA: return
-    cats = [c for c in SHOP_CATS if any(p['cat'] == c for p in PRODUCTS_DATA)]
-    filt = '<button type="button" data-cat="all" aria-pressed="true">Tout</button>' + ''.join(f'<button type="button" data-cat="{e(c)}" aria-pressed="false">{e(c)}</button>' for c in cats)
-    cards = ''.join(product_card(p) for p in PRODUCTS_DATA)
-    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": f"Boutique {BRAND}", "url": SITE + "/boutique/"}]
-    body = f"""<body class="page">
-{nav('boutique')}
-<main id="contenu" class="light">
-  <div class="pagehead">
-    <p class="crumbs"><a href="/">Accueil</a> / Boutique</p>
-    <div class="eyebrow">La boutique</div>
-    <h1>Toute la <em style="color:var(--champagne)">sélection</em></h1>
-    <p>Ensembles en dentelle, bodies, nuisettes et kimonos en satin. Livraison offerte et suivie.</p>
-    <div class="filters shop-filters" role="group" aria-label="Filtrer par catégorie">{filt}</div>
-  </div>
-  <div class="wrap"><div class="grid shop-grid">{cards}</div></div>
-  <div style="height:100px"></div>
-</main>
-"""
-    write('boutique/index.html', head(f'Boutique · Lingerie en dentelle et satin | {BRAND}',
-        'La boutique Eve Marly : ensembles en dentelle, soutiens-gorge, bodies, nuisettes et kimonos en satin. Livraison offerte et suivie.',
-        '/boutique/', extra_ld=ld) + body + footer())
-    for p in PRODUCTS_DATA: product_page(p)
-
-def product_page(pr):
-    path = f"/produit/{pr['slug']}/"
-    price = sell_price(pr['cost'])
-    imgs = pr['images']
-    thumbs = ''.join(f'<button type="button" class="thumb" data-src="{e(u)}" aria-label="Photo {i+1}"><img src="{e(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>' for i, u in enumerate(imgs))
-    def chip(i, c):
-        n, im = (c, '') if isinstance(c, str) else (c['n'], c.get('img', ''))
-        sw = f'<i class="sw" style="background-image:url({e(im)}_220x220.jpg)" aria-hidden="true"></i>' if im else ''
-        di = f' data-img="{e(im)}"' if im else ''
-        return f'<label class="chip{" has-sw" if im else ""}"><input type="radio" name="couleur" value="{e(n)}"{di}{" checked" if i == 0 else ""}><span>{sw}{e(n)}</span></label>'
-    colors = ''.join(chip(i, c) for i, c in enumerate(pr.get('colors', [])))
-    sizes = ''.join(f'<label class="chip"><input type="radio" name="taille" value="{e(t)}"><span>{e(t)}</span></label>' for t in pr.get('sizes', []))
-    details = ''.join(f'<li>{e(d)}</li>' for d in pr.get('details', []))
-    bd = pr.get('boudoir')
-    pool = [x for x in BOUDOIR_DATA if x.get('sub') == pr.get('sub')] if bd else PRODUCTS_DATA
-    rel = [x for x in pool if x['cat'] == pr['cat'] and x['slug'] != pr['slug']][:3]
-    rel_html = ''.join(bd_card(x, k) for k, x in enumerate(rel)) if bd else ''.join(product_card(x) for x in rel)
-    ld = [{"@context": "https://schema.org", "@type": "Product", "name": pr['name'], "image": imgs, "description": pr['desc'],
-           "brand": {"@type": "Brand", "name": BRAND}, "category": pr['cat'],
-           "offers": {"@type": "Offer", "price": f"{price:.2f}", "priceCurrency": "EUR", "availability": "https://schema.org/PreOrder", "url": SITE + path}},
-          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-              {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
-              {"@type": "ListItem", "position": 2, "name": "Boutique", "item": SITE + "/boutique/"},
-              {"@type": "ListItem", "position": 3, "name": pr['name'], "item": SITE + path}]}]
-    body = f"""<body class="page{' bd-page' if bd else ''}">
-{nav('boudoir' if bd else 'boutique')}
-{AGE_GATE if bd else ''}
-<main id="contenu" class="{'bd-main' if bd else 'light'}">
-<div class="wrap">
-  <p class="crumbs"><a href="/">Accueil</a> / {'<a href="/boudoir/">Le Boudoir</a> / ' + e(pr.get('sub','')) if bd else '<a href="/boutique/">Boutique</a> / ' + e(pr['cat'])}</p>
-  <div class="pdp">
-    <div class="pdp-gallery">
-      <div class="pdp-main"><img src="{e(imgs[0])}" alt="{e(pr['name'])}" referrerpolicy="no-referrer"></div>
-      <div class="pdp-thumbs">{thumbs}</div>
-    </div>
-    <div class="pdp-info">
-      <div class="eyebrow">{'Le Boudoir · ' + e(pr.get('sub','')) if bd else e(pr['cat'])}</div>
-      <h1>{e(pr['name'])}</h1>
-      <p class="pdp-price">{euros(price)}</p>
-      <p class="pdp-desc">{e(pr['desc'])}</p>
-      <form class="pdp-form" onsubmit="return false">
-        {'<fieldset><legend>Couleur</legend><div class="chips">' + colors + '</div></fieldset>' if colors else ''}
-        {'<fieldset><legend>Taille <a href="/journal/comment-choisir-sa-taille-de-soutien-gorge/">Guide des tailles</a></legend><div class="chips">' + sizes + '</div></fieldset>' if sizes else ''}
-        <button class="btn pdp-buy" type="button" disabled aria-describedby="pdp-note">Commander</button>
-        <p class="note" id="pdp-note">Le paiement en ligne ouvre très bientôt. <a href="/#liste">Être prévenue</a></p>
-      </form>
-      <ul class="pdp-trust">
-        <li>Livraison offerte et suivie, en 7 à 15 jours ouvrés environ</li>
-        <li>Colis discret</li>
-        <li>Paiement sécurisé</li>
-      </ul>
-      {'<details open><summary>Détails</summary><ul>' + details + '</ul></details>' if details else ''}
-      <details><summary>Entretien</summary><p>Lavage à la main à l'eau froide, séchage à plat. Nos conseils : <a href="/journal/laver-lingerie-en-dentelle/">laver la dentelle</a>, <a href="/journal/entretenir-lingerie-en-soie/">entretenir le satin et la soie</a>.</p></details>
-    </div>
-  </div>
-  {'<section class="related" aria-labelledby="rel-t"><h2 id="rel-t" style="font-size:34px;margin:0 0 30px">Vous aimerez aussi</h2><div class="grid">' + rel_html + '</div></section>' if rel_html else ''}
-</div>
-<div style="height:100px"></div>
-</main>
-"""
-    write(f"produit/{pr['slug']}/index.html", head(f"{pr['name']} · {euros(price)} | {BRAND}", pr['desc'][:155], path, img=imgs[0], kind='product', extra_ld=ld) + body + footer())
-
-AGE_GATE = """<div class="agegate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="ag-t" hidden>
-  <div class="ag-box">
-    <img src="/img/logo-mono.webp" alt="" width="271" height="546">
-    <p class="ag-k">Le Boudoir</p>
-    <h2 id="ag-t">Réservé aux adultes</h2>
-    <p>Cette collection présente de la lingerie de séduction portée. Vous devez avoir 18 ans ou plus pour entrer.</p>
-    <div class="ag-btns"><button class="btn solid" type="button" id="ag-yes">J'ai 18 ans ou plus, entrer</button><a class="btn ghost" href="/">Quitter</a></div>
-  </div>
-</div>"""
-
-def bd_card(pr, i):
-    price = euros(sell_price(pr['cost']))
-    im = pr['images']; alt = im[1] if len(im) > 1 else im[0]
-    return f"""<a class="bd-card" href="/produit/{pr['slug']}/" data-sub="{e(pr.get('sub',''))}" style="--i:{i % 6}">
-  <span class="bd-ph"><img src="{e(im[0])}" alt="{e(pr['name'])}" loading="lazy" referrerpolicy="no-referrer"><img class="bd-alt" src="{e(alt)}" alt="" loading="lazy" referrerpolicy="no-referrer"><i class="bd-frame" aria-hidden="true"></i></span>
-  <span class="bd-meta"><small>{e(pr.get('sub',''))}</small><b>{e(pr['name'])}</b><em>{price}</em></span>
-</a>"""
-
-def boudoir():
-    if not BOUDOIR_DATA: return
-    subs = [c for c in BOUDOIR_SUBS if any(p.get('sub') == c for p in BOUDOIR_DATA)]
-    chips = '<button type="button" data-sub="all" aria-pressed="true">Tout <sup>' + str(len(BOUDOIR_DATA)) + '</sup></button>' + ''.join(
-        f'<button type="button" data-sub="{e(c)}" aria-pressed="false">{e(c)} <sup>{sum(1 for p in BOUDOIR_DATA if p.get("sub") == c)}</sup></button>' for c in subs)
-    order = sorted(BOUDOIR_DATA, key=lambda p: BOUDOIR_SUBS.index(p['sub']) if p['sub'] in BOUDOIR_SUBS else 99)
-    cards = ''.join(bd_card(p, k) for k, p in enumerate(order))
-    words = ['Désir', 'Dentelle', 'Transparence', 'Jarretelles', 'Satin', 'Corsets', 'Minuit']
-    mq = ''.join(f'<span>{w}</span><i>✦</i>' for w in words) * 2
-    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": f"Le Boudoir · {BRAND}", "url": SITE + "/boudoir/"}]
-    body = f"""<body class="page bd-page">
-{nav('boudoir')}
-{AGE_GATE}
-<main id="contenu" class="bd-main">
-  <section class="bd-hero" aria-labelledby="bd-t">
-    <div class="bd-curtain l" aria-hidden="true"></div><div class="bd-curtain r" aria-hidden="true"></div>
-    <div class="bd-spot" aria-hidden="true"></div>
-    <div class="bd-hero-in">
-      <p class="bd-k">Eve Marly · Collection privée</p>
-      <h1 id="bd-t"><span>Le</span> <em>Boudoir</em></h1>
-      <p class="bd-lead">Jarretelles, corsets, dentelles à cils et voiles transparents. Une collection pensée pour le désir, la confiance et les soirs qui ne regardent que vous.</p>
-      <a class="bd-scroll" href="#bd-coll">Entrer <span aria-hidden="true">↓</span></a>
-    </div>
-    <p class="bd-18" aria-hidden="true">18+</p>
-  </section>
-  <div class="bd-mq" aria-hidden="true"><div>{mq}</div></div>
-  <section class="bd-coll" id="bd-coll" aria-labelledby="bd-c">
-    <div class="wrap">
-      <div class="bd-head"><h2 id="bd-c">La collection <em>privée</em></h2>
-        <div class="bd-chips" role="group" aria-label="Filtrer le Boudoir">{chips}</div></div>
-      <div class="bd-grid">{cards}</div>
-    </div>
-  </section>
-  <section class="bd-quote" aria-label="Manifeste">
-    <p>« La séduction ne se montre pas,<br><em>elle se devine.</em> »</p>
-    <a class="btn" href="/boutique/">Voir toute la boutique</a>
-  </section>
-</main>
-"""
-    write('boudoir/index.html', head(f'Le Boudoir · Lingerie de séduction, jarretelles et corsets | {BRAND}',
-        'Le Boudoir Eve Marly : parures à jarretelles, corsets, dentelles à cils et nuisettes de séduction. Collection réservée aux adultes. Livraison offerte et discrète.',
-        '/boudoir/', extra_ld=ld) + body + footer())
-    for p in BOUDOIR_DATA: product_page(p)
-
-
-def dynamic_files():
-    """Fichiers lus par le Worker et l'administration : modèle de fiche produit et catalogue."""
-    import re, shutil
-    fake = dict(slug='modele-fiche', name='%%NAME%%', cat='%%CAT%%', cost=400.0, images=['%%IMG0%%'], colors=['x'], sizes=['x'], desc='%%DESC%%', details=['x'])
-    product_page(fake)
-    d = os.path.join(ROOT, 'produit', 'modele-fiche')
-    h = open(os.path.join(d, 'index.html'), encoding='utf-8').read()
-    shutil.rmtree(d)
-    pr = sell_price(400.0)
-    h = h.replace(euros(pr), '%%PRICE%%').replace(f'{pr:.2f}', '%%PRICEN%%').replace('modele-fiche', '%%SLUG%%')
-    h = re.sub(r'<div class="pdp-thumbs">.*?</div>', '<div class="pdp-thumbs">%%THUMBS%%</div>', h, flags=re.S)
-    h = re.sub(r'<fieldset><legend>Couleur</legend>.*?</fieldset>', '%%COLORS%%', h, flags=re.S)
-    h = re.sub(r'<fieldset><legend>Taille .*?</fieldset>', '%%SIZES%%', h, flags=re.S)
-    h = re.sub(r'<details open><summary>Détails</summary>.*?</details>', '%%DETAILS%%', h, flags=re.S)
-    for k in ('THUMBS', 'COLORS', 'SIZES', 'DETAILS', 'PRICE', 'NAME', 'IMG0'): assert f'%%{k}%%' in h, k
-    write('assets/fiche-modele.txt', h)
-    cat = [dict(slug=p['slug'], name=p['name'], cat=p['cat'], price=sell_price(p['cost']), img=p['images'][0]) for p in PRODUCTS_DATA + BOUDOIR_DATA]
-    write('assets/catalogue.json', json.dumps(dict(cats=SHOP_CATS + ['Le Boudoir'], products=cat), ensure_ascii=False))
-
+    write('404.html', head(f'Page introuvable | {BRAND}', 'Cette page est introuvable.', '/404').replace('index, follow', 'noindex, follow') + body + footer())
 
 def seo_files():
-    urls = [('/', '1.0', 'weekly'), ('/journal/', '0.8', 'weekly')]
-    urls += [(f"/journal/{a['slug']}/", '0.7', 'monthly') for a in ARTICLES]
-    if PRODUCTS_DATA:
-        urls += [('/boutique/', '0.9', 'daily')] + [(f"/produit/{p['slug']}/", '0.8', 'weekly') for p in PRODUCTS_DATA]
-    if BOUDOIR_DATA:
-        urls += [('/boudoir/', '0.8', 'weekly')] + [(f"/produit/{p['slug']}/", '0.6', 'weekly') for p in BOUDOIR_DATA]
+    urls = [('/', '1.0', 'weekly'), ('/boutique/', '0.9', 'daily')] + [(f'/boutique/{r[2]}/', '0.9', 'weekly') for r in C.RAYONS]
+    urls += [(f"/produit/{p['slug']}/", '0.8', 'weekly') for p in SHOP if not p['masque']]
+    urls += [('/boudoir/', '0.8', 'weekly')] + [(f"/produit/{p['slug']}/", '0.6', 'weekly') for p in BOUDOIR]
+    urls += [('/guide-des-tailles/', '0.8', 'monthly'), ('/journal/', '0.8', 'weekly')] + [(f"/journal/{a['slug']}/", '0.7', 'monthly') for a in ARTICLES]
     urls += [('/mentions-legales/', '0.2', 'yearly'), ('/confidentialite/', '0.2', 'yearly'), ('/cgv/', '0.2', 'yearly')]
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    for u, p, c in urls:
-        sm += f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{c}</changefreq><priority>{p}</priority></url>\n'
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{c}</changefreq><priority>{p}</priority></url>\n' for u, p, c in urls)
     write('sitemap.xml', sm + '</urlset>\n')
     write('robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\n\nSitemap: {SITE}/sitemap.xml\n')
 
 if __name__ == '__main__':
-    home(); journal()
+    home(); shop(); boudoir(); fiches(); tailles(); journal()
     for a in ARTICLES: article(a)
-    shop(); boudoir(); dynamic_files(); legal(); seo_files()
-    print('OK', FRAMES, 'images du film,', len(ARTICLES), 'articles')
+    legal(); seo_files()
+    print('OK :', len([p for p in SHOP if not p['masque']]), 'pièces en boutique,', len(BOUDOIR), 'au Boudoir,', len(ARTICLES), 'articles')
