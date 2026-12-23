@@ -11,11 +11,11 @@ Les adresses (slugs) ne changent jamais ; seuls le nom affiché, le rayon et la 
 # Rayons de la boutique : (nom utilisé par l'administration, titre affiché, adresse, phrase)
 RAYONS = [
     ('Ensembles', 'Ensembles', 'ensembles', "Soutien-gorge et culotte assortis, à porter tous les jours."),
-    ('Soutiens-gorge', 'Soutiens-gorge', 'soutiens-gorge', "Push-up, emboîtants, triangles et minimiseurs, jusqu’au bonnet F."),
+    ('Soutiens-gorge', 'Soutiens-gorge', 'soutiens-gorge', "Pigeonnants, emboîtants, triangles et minimiseurs, jusqu’au bonnet F."),
     ('Bodies', 'Bodies', 'bodies', "Doublés de voile chair, ils se portent aussi en haut."),
-    ('Nuisettes', 'Nuisettes', 'nuisettes', "Courtes, longues ou façon chemise, en satin et en dentelle."),
-    ('Kimonos', 'Kimonos', 'kimonos', "Satin fluide, à nouer court ou à laisser tomber jusqu’aux chevilles."),
-    ('Pyjamas', 'Pyjamas et coffrets', 'pyjamas', "Caraco et short, ou l’ensemble de nuit complet avec son kimono."),
+    ('Nuisettes', 'Nuisettes et robes de nuit', 'nuisettes', "Courtes, longues ou façon chemise, en satin et en dentelle."),
+    ('Kimonos', 'Kimonos et déshabillés', 'kimonos', "Satin fluide, à nouer court ou à laisser tomber jusqu’aux chevilles."),
+    ('Pyjamas', 'Pyjamas et coffrets', 'pyjamas', "Caraco et culotte flottante, ou l’ensemble de nuit complet avec son kimono."),
     ('Culottes', 'Culottes', 'culottes', "À l’unité, pour compléter un tiroir."),
 ]
 # Rayons du Boudoir
@@ -50,13 +50,13 @@ def s(cat, name, **k): return dict(cat=cat, name=name, **k)
 FICHES = {
  # ---------------- BOUTIQUE ----------------
  'parure-dentelle-rose-nude': s('Ensembles', 'Ensemble corbeille en dentelle fine'),
- 'ensemble-brode-push-up-kaki': s('Ensembles', 'Ensemble push-up à petits nœuds', desc="Un push-up habillé de dentelle, de petits nœuds sur les bretelles et une culotte assortie. Du 70A au 85C."),
+ 'ensemble-brode-push-up-kaki': s('Ensembles', 'Ensemble pigeonnant à petits nœuds', desc="Un soutien-gorge pigeonnant habillé de dentelle, de petits nœuds sur les bretelles et une culotte assortie. Du 70A au 85C."),
  'ensemble-dentelle-rouge': s('Ensembles', 'Ensemble croisé en dentelle', desc="Des bretelles croisées au décolleté, une dentelle dense et sa culotte festonnée."),
- 'parure-push-up-bordeaux': s('Ensembles', 'Ensemble push-up et tanga', desc="Un push-up galbant habillé de dentelle et son tanga assorti. Du 75B au 95C, en six coloris."),
- 'ensemble-dentelle-blanc': s('Ensembles', 'Brassière et shorty en dentelle', desc="Une brassière couvrante et son shorty, tout en dentelle florale : le confort d’abord, jusqu’au XXL."),
+ 'parure-push-up-bordeaux': s('Ensembles', 'Ensemble pigeonnant et tanga', desc="Un soutien-gorge pigeonnant habillé de dentelle et son tanga assorti. Du 75B au 95C, en six coloris."),
+ 'ensemble-dentelle-blanc': s('Ensembles', 'Brassière et culotte couvrante en dentelle', desc="Une brassière couvrante et son shorty, tout en dentelle florale : le confort d’abord, jusqu’au XXL."),
  'ensemble-brode-lavande': s('Ensembles', 'Ensemble léger brodé'),
  'ensemble-brode-violet': s('Ensembles', 'Ensemble deux tons à broderies', desc="Un fond uni voilé de dentelle contrastée, un maintien sûr du bonnet B au E et sa culotte assortie."),
- 'ensemble-floral-transparent-kaki': s('Ensembles', 'Ensemble triangle tout doux', desc="Deux triangles sans armature et une culotte échancrée, en maille fine : la paire qu’on oublie de la journée."),
+ 'ensemble-floral-transparent-kaki': s('Ensembles', 'Ensemble triangle en maille fine', desc="Deux triangles sans armature et une culotte échancrée, en maille fine : la paire qu’on oublie de la journée."),
  'parure-dentelle-noire': s('Ensembles', 'Ensemble triangle en dentelle'),
 
  'soutien-gorge-dentelle-bonnets-d-a-f': s('Soutiens-gorge', 'Emboîtant en dentelle, bonnets D à F'),
@@ -66,36 +66,36 @@ FICHES = {
  'soutien-gorge-minimiseur-dentelle': s('Soutiens-gorge', 'Minimiseur bordé de dentelle'),
  'soutien-gorge-dentelle-blanc': s('Soutiens-gorge', 'Moulé à liseré de dentelle, bonnets B à E', main=K+'HTB1NMXGlE1HTKJjSZFmq6xeYFXa5.jpg'),
  'soutien-gorge-push-up-blanc': s('Soutiens-gorge', 'Classique en satin et dentelle', desc="Un soutien-gorge enveloppant, satin en bas, dentelle en haut, avec une large bande de maintien."),
- 'soutien-gorge-push-up-noir': s('Soutiens-gorge', 'Maintien confort à motif graphique', desc="Des bretelles larges, un dos montant et un motif graphique : un vrai maintien, jusqu’au 105."),
- 'soutien-gorge-dentelle-beige': s('Soutiens-gorge', 'Push-up en dentelle florale', main=K+'S9686d709dce94e59883cb26003923e49L.jpg'),
+ 'soutien-gorge-push-up-noir': s('Soutiens-gorge', 'Grand maintien à motif graphique', desc="Des bretelles larges, un dos montant et un motif graphique : un vrai maintien, jusqu’au 105."),
+ 'soutien-gorge-dentelle-beige': s('Soutiens-gorge', 'Pigeonnant en dentelle florale', main=K+'S9686d709dce94e59883cb26003923e49L.jpg'),
  'soutien-gorge-satin-noir': s('Soutiens-gorge', 'Triangle en satin, dos en Y', main=K+'S9b7ca8af8a4e48e89d97426768bbd069P.jpg', desc="Deux triangles de satin bordés d’une dentelle à cils et un dos en Y, à laisser deviner sous un décolleté.", details=['Satin', 'Dentelle à cils', 'Dos en Y']),
 
  'body-transparent-noir': s('Bodies', 'Body à fines bretelles', main=K+'Sf9686fe94bd644b1b68abf77f98e78fes.jpg', desc="Une dentelle florale doublée ton chair et de très fines bretelles. Il se porte en lingerie ou avec un jean taille haute."),
  'body-transparent-manches-longues-bleu-nuit': s('Bodies', 'Body à manches longues', main=K+'Sac7e36a6fac847c282ac09773df128f6J.jpg', desc="Col montant, manches longues et dentelle doublée ton chair : un body qui remplace le chemisier."),
  'body-transparent-dos-nu-blanc': s('Bodies', 'Body fleuri dos nu', main=K+'S74a9cc9de899455e92554cfde3936a57h.jpeg', desc="De grandes fleurs de dentelle sur une doublure ton chair, et le dos dégagé."),
 
- 'robe-de-nuit-longue-satin': s('Nuisettes', 'Longue robe de nuit en satin', fit='contain'),
+ 'robe-de-nuit-longue-satin': s('Nuisettes', 'Longue robe de nuit en satin', zoom=1.26, orig='50% 100%', fit='contain'),
  'nuisette-satin-ivoire': s('Nuisettes', 'Nuisette fendue à dentelle', desc="Un satin lumineux bordé de dentelle et fendu sur le côté : l’élégance d’une robe du soir."),
  'nuisette-satin-rouge': s('Nuisettes', 'Nuisette évasée en satin', desc="Un satin brillant, un ourlet de dentelle et de fines bretelles, en taille unique."),
  'nuisette-satin-lilas': s('Nuisettes', 'Nuisette à nœud et dentelle', fit='contain'),
  'nuisette-satin-brodee': s('Nuisettes', 'Nuisette brodée à coques', fit='contain'),
  'nuisette-transparente-noire': s('Nuisettes', 'Nuisette bicolore fendue', fit='contain', desc="Une nuisette ajustée, soulignée de dentelle contrastée au décolleté et sur la fente.", details=['Dentelle contrastée', 'Fente sur la cuisse']),
- 'nuisette-satin-noire': s('Nuisettes', 'Nuisette en satin imprimé grues', fit='contain', desc="Une nuisette courte en satin, imprimée de grues en vol. Existe en sept coloris."),
- 'nuisette-satin-manches-longues-rose': s('Nuisettes', 'Chemise de nuit boutonnée', desc="La chemise d’homme, version nuit : boutonnée, à manches longues, avec une poche poitrine."),
+ 'nuisette-satin-noire': s('Nuisettes', 'Nuisette en satin imprimé grues', zoom=1.5, orig='50% 100%', fit='contain', desc="Une nuisette courte en satin, imprimée de grues en vol. Existe en sept coloris."),
+ 'nuisette-satin-manches-longues-rose': s('Nuisettes', 'Chemise de nuit boutonnée', desc="La chemise d’homme, pour la nuit : boutonnée, à manches longues, avec une poche poitrine."),
  'pyjashort-satin-brun': s('Nuisettes', 'Longue chemise de nuit brodée', fit='contain', desc="Une chemise de nuit longue et ample, brodée à l’encolure. Taille unique, pour les nuits tranquilles.", details=['Encolure brodée', 'Coupe ample et longue', 'Taille unique']),
 
- 'kimono-satin-blanc': s('Kimonos', 'Kimono long à plumes', desc="Un long kimono de satin aux poignets de plumes, ceinturé à la taille : une entrée de cinéma.", details=['Satin fluide', 'Poignets à plumes', 'Ceinture à nouer']),
- 'kimono-long-satin': s('Kimonos', 'Kimono long en satin uni', fit='contain'),
- 'kimono-rouge-dentelle': s('Kimonos', 'Kimono long à poignets de dentelle', fit='contain', desc="Un satin profond et des poignets de dentelle : le long kimono du soir."),
- 'kimono-satin-dentelle': s('Kimonos', 'Kimono court bordé de dentelle', fit='contain'),
- 'kimono-satin': s('Kimonos', 'Kimono court en satin uni', fit='contain', details=['Satin fluide', 'Ceinture à nouer', '18 coloris']),
+ 'kimono-satin-blanc': s('Kimonos', 'Kimono long à plumes', zoom=1.8, orig='0% 45%', desc="Un long kimono de satin aux poignets de plumes, ceinturé à la taille : une allure de comédienne.", details=['Satin fluide', 'Poignets à plumes', 'Ceinture à nouer']),
+ 'kimono-long-satin': s('Kimonos', 'Kimono long en satin uni', zoom=1.3, orig='50% 100%', fit='contain'),
+ 'kimono-rouge-dentelle': s('Kimonos', 'Kimono long à poignets de dentelle', zoom=1.34, orig='50% 100%', fit='contain', desc="Un satin profond et des poignets de dentelle : le long kimono du soir."),
+ 'kimono-satin-dentelle': s('Kimonos', 'Kimono court bordé de dentelle', zoom=1.4, orig='50% 100%', fit='contain'),
+ 'kimono-satin': s('Kimonos', 'Kimono court en satin uni', zoom=1.36, orig='50% 100%', fit='contain', details=['Satin fluide', 'Ceinture à nouer', '18 coloris']),
 
  'ensemble-nuit-kimono-4-pieces': s('Pyjamas', 'Coffret nuit 4 pièces, kimono et short'),
  'kimono-satin-minuit': s('Pyjamas', 'Coffret nuit kimono, brassière et short', desc="Un kimono en satin bordé de dentelle, une brassière et une culotte en dentelle, un short assorti.", details=['Kimono en satin', 'Brassière en dentelle', 'Short assorti']),
- 'pyjashort-satin-dentelle': s('Pyjamas', 'Pyjashort en satin et dentelle', fit='contain'),
- 'pyjashort-satin-dentelle-noire': s('Pyjamas', 'Pyjashort à large dentelle', fit='contain'),
- 'pyjashort-transparent-rose': s('Pyjamas', 'Brassière dentelle et short satin', desc="Une brassière en dentelle et un short en satin noué d’un ruban : deux matières, une seule envie de rester au lit.", details=['Brassière en dentelle', 'Short en satin']),
- 'pyjashort-satine': s('Pyjamas', 'Caraco et short tout simples', zoom=1.22, main=K+'Scd93f84ccf814fa189eb38cbfa8e54b4W.png'),
+ 'pyjashort-satin-dentelle': s('Pyjamas', 'Caraco et culotte flottante en satin', fit='contain'),
+ 'pyjashort-satin-dentelle-noire': s('Pyjamas', 'Caraco et culotte flottante à large dentelle', fit='contain'),
+ 'pyjashort-transparent-rose': s('Pyjamas', 'Brassière en dentelle et short de satin', desc="Une brassière en dentelle et un short en satin noué d’un ruban : deux matières pour les matins lents.", details=['Brassière en dentelle', 'Short en satin']),
+ 'pyjashort-satine': s('Pyjamas', 'Caraco et short de satin uni', zoom=1.22, main=K+'Scd93f84ccf814fa189eb38cbfa8e54b4W.png'),
 
  'culotte-dentelle-florale': s('Culottes', 'Tanga en dentelle ajourée'),
  'culotte-transparente-taille-haute-blanche': s('Culottes', 'Culotte haute en dentelle', desc="Une taille haute tout en dentelle, douce et festonnée, du L au 2XL."),
@@ -105,14 +105,14 @@ FICHES = {
  'boudoir-parure-a-cils-brodee': b('Jarretelles', 'Parure à boucles, dentelle brodée'),
  'parure-porte-jarretelles-dentelle-noire': b('Jarretelles', 'Parure à boucles, culotte et porte-jarretelles', desc="Soutien-gorge, culotte et porte-jarretelles assortis, dans une dentelle aux transparences travaillées."),
  'boudoir-parure-cils-bordeaux': b('Jarretelles', 'Parure taille haute à jarretières', desc="Une dentelle bordée de cils, un porte-jarretelles taille haute et ses jarretières : la parure des soirs où l’on ose."),
- 'boudoir-parure-a-cils-brodee-rouge': b('Jarretelles', 'Parure taille haute brodée'),
- 'boudoir-parure-a-cils-brodee-rouge-minuit': b('Jarretelles', 'Parure bicolore à sangles'),
- 'boudoir-parure-cils-chocolat': b('Jarretelles', 'Parure à dentelle de cils', desc="Quatre pièces en dentelle à cils : soutien-gorge push-up, string, porte-jarretelles et jarretières."),
- 'boudoir-parure-noire-nud-jarretelles': b('Jarretelles', 'Parure brodée à nœud'),
+ 'boudoir-parure-a-cils-brodee-rouge': b('Jarretelles', 'Parure taille haute brodée', zoom=1.14, orig='50% 100%'),
+ 'boudoir-parure-a-cils-brodee-rouge-minuit': b('Jarretelles', 'Parure bicolore à sangles', zoom=1.26, orig='50% 100%'),
+ 'boudoir-parure-cils-chocolat': b('Jarretelles', 'Parure à dentelle de cils', desc="Quatre pièces en dentelle à cils : soutien-gorge pigeonnant, string, porte-jarretelles et jarretières."),
+ 'boudoir-parure-noire-nud-jarretelles': b('Jarretelles', 'Parure brodée à nœud', zoom=1.38, orig='50% 100%'),
  'boudoir-parure-dentelle-rouge': b('Jarretelles', 'Parure festonnée à jarretelles'),
  'boudoir-parure-fleurs-roses-jarretelles': b('Jarretelles', 'Parure à fleurs et jarretelles volantées', desc="Des fleurs brodées sur une dentelle transparente, un string et des jarretelles volantées : la séduction en version tendre."),
- 'parure-satin-dentelle-bordeaux': b('Jarretelles', 'Parure en satin et dentelle', desc="Quatre pièces en satin et dentelle : soutien-gorge à armatures, porte-jarretelles, liens de cuisse et culotte."),
- 'parure-jarretelles-dentelle-ivoire': b('Jarretelles', 'Bustier à jarretelles en dentelle', desc="Un bustier à armatures, son string et ses jarretelles dans une même dentelle florale. Cinq coloris."),
+ 'parure-satin-dentelle-bordeaux': b('Jarretelles', 'Parure en satin et dentelle', zoom=1.16, orig='50% 100%', desc="Quatre pièces en satin et dentelle : soutien-gorge à armatures, porte-jarretelles, liens de cuisse et culotte."),
+ 'parure-jarretelles-dentelle-ivoire': b('Jarretelles', 'Bustier à jarretelles en dentelle', zoom=1.62, orig='50% 100%', desc="Un bustier à armatures, son string et ses jarretelles dans une même dentelle florale. Cinq coloris."),
 
  'boudoir-corset-dentelle-noire': b('Corsets', 'Corset ajusté à fleurs'),
  'boudoir-corset-mariee-a-baleines': b('Corsets', 'Corset de mariée à baleines'),
@@ -146,17 +146,17 @@ FICHES = {
  'boudoir-parure-brodee-florale-rose-pale': b('Dentelle nue', 'Parure et ras-de-cou', fit='contain'),
  'ensemble-brode-transparent-noir': b('Dentelle nue', 'Bandeau et culotte à plumetis', desc="Un haut à épaules dénudées et une culotte froncée, dans un voile transparent à plumetis.", details=['Voile à plumetis', 'Épaules dénudées']),
 
- 'boudoir-body-floral-transparent-noir': b('Bodies', 'Body harnais à fleurs'),
+ 'boudoir-body-floral-transparent-noir': b('Bodies', 'Body à liens et fleurs'),
  'boudoir-body-brode-floral-noir': b('Bodies', 'Body à col montant brodé'),
  'boudoir-body-transparent-dos-nu-noir': b('Bodies', 'Body lacé à jarretelles', desc="Un body lacé sur les côtés, croisé de liens et prolongé de jarretelles.", details=['Lacets sur les côtés', 'Jarretelles', 'Transparences']),
- 'boudoir-body-transparent-push-up-bleu': b('Bodies', 'Body push-up lacé'),
+ 'boudoir-body-transparent-push-up-bleu': b('Bodies', 'Body pigeonnant lacé'),
  'boudoir-body-transparent-framboise': b('Bodies', 'Body en voile intégral', desc="Un body entièrement en voile transparent, à fines bretelles. Treize coloris."),
 
  'boudoir-nuisette-dentelle-rose': b('Nuits', 'Nuisette lacée à jarretières', desc="Un buste lacé en dentelle, une jupe de voile et des jarretières."),
- 'boudoir-nuisette-transparente-bordeaux': b('Nuits', 'Babydoll ouvert en voile'),
- 'boudoir-nuisette-volants-string': b('Nuits', 'Babydoll à volants et string'),
- 'boudoir-nuisette-transparente-noire-minuit': b('Nuits', 'Babydoll évasé en dentelle'),
- 'boudoir-deshabille-voile-dentelle': b('Nuits', 'Déshabillé en voile et dentelle'),
+ 'boudoir-nuisette-transparente-bordeaux': b('Nuits', 'Nuisette ouverte en voile'),
+ 'boudoir-nuisette-volants-string': b('Nuits', 'Nuisette à volants et string'),
+ 'boudoir-nuisette-transparente-noire-minuit': b('Nuits', 'Nuisette évasée en dentelle'),
+ 'boudoir-deshabille-voile-dentelle': b('Nuits', 'Déshabillé en voile et dentelle', zoom=1.45, orig='50% 100%'),
  'boudoir-robe-transparente-noire': b('Nuits', 'Robe moulante en voile'),
  'boudoir-robe-transparente-rouge': b('Nuits', 'Robe drapée en voile'),
 
@@ -165,6 +165,9 @@ FICHES = {
  'boudoir-bas-transparent-noir': b('Accessoires', 'Bas à bord de dentelle', desc="Des bas transparents à bord de dentelle, en cinq coloris."),
  'string-dentelle-florale': b('Accessoires', 'String en dentelle à brides brillantes', desc="Un string taille basse en dentelle, froncé devant, retenu par deux brides brillantes."),
 }
+
+# Vocabulaire de la maison
+MOTS = [('à effet push-up', 'pigeonnant'), ('Effet push-up', 'Pigeonnant'), ('Un push-up', 'Un soutien-gorge pigeonnant'), ('un push-up', 'un soutien-gorge pigeonnant'), ('push-up et string', 'pigeonnant et string'), ('Push-up', 'Pigeonnant'), ('push-up', 'pigeonnant'), ('Un pyjashort', 'Un ensemble de nuit'), ('pyjashort', 'ensemble de nuit')]
 
 def appliquer(produits):
     """Renvoie (boutique, boudoir, masqués) dans l'ordre d'affichage."""
@@ -178,8 +181,9 @@ def appliquer(produits):
         if slug in DOUBLONS: continue
         f = FICHES.get(slug, {})
         q = dict(p); q['ordre'] = ordre.get(slug, 9999); q['masque'] = slug in MASQUES
-        for c in ('cat', 'sub', 'name', 'desc', 'details', 'fit', 'zoom'):
+        for c in ('cat', 'sub', 'name', 'desc', 'details', 'fit', 'zoom', 'orig'):
             if c in f: q[c] = f[c]
+        for a, b_ in MOTS: q['desc'] = q['desc'].replace(a, b_); q['details'] = [d.replace(a, b_) for d in q['details']]
         q['sizes'] = [t.replace('°', '') for t in q.get('sizes', [])]
         m = f.get('main')
         if isinstance(m, int): q['images'] = [p['images'][m]] + [u for i, u in enumerate(p['images']) if i not in (0, m)]

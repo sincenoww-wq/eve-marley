@@ -6,9 +6,7 @@ var html = document.documentElement, body = document.body, reduce = matchMedia('
 /* Photo allégée indisponible : on charge l'originale */
 document.addEventListener('error', function(e){ var i = e.target; if(i.tagName === 'IMG' && /_\d+x\d+\.(jpg|png)$/.test(i.src)) i.src = i.src.replace(/_\d+x\d+\.(jpg|png)$/, ''); }, true);
 
-/* En-tête de l'accueil */
 var nav = $('.nav');
-if(body.classList.contains('home')){ var onNav = function(){ nav.classList.toggle('solid', scrollY > innerHeight * .55); }; addEventListener('scroll', onNav, {passive:true}); onNav(); }
 
 /* Menu mobile */
 (function(){
@@ -18,14 +16,6 @@ if(body.classList.contains('home')){ var onNav = function(){ nav.classList.toggl
   m.addEventListener('click', function(e){ if(e.target.closest('a')) set(false); });
   addEventListener('keydown', function(e){ if(e.key === 'Escape' && !m.hidden){ set(false); b.focus(); } });
   matchMedia('(min-width:901px)').addEventListener('change', function(q){ if(q.matches) set(false); });
-})();
-
-/* Le seuil : la limite jour / nuit suit la souris */
-(function(){
-  var s = $('.seuil'); if(!s || reduce || !matchMedia('(hover:hover)').matches) return;
-  s.addEventListener('animationend', function(e){ if(e.target === s) s.style.animation = 'none'; });
-  s.addEventListener('pointermove', function(e){ s.style.setProperty('--s', (60 - e.clientX / innerWidth * 20).toFixed(1) + '%'); });
-  s.addEventListener('pointerleave', function(){ s.style.setProperty('--s', '50%'); });
 })();
 
 /* Mes envies : gardées dans le navigateur */
@@ -68,7 +58,7 @@ var filtre = (function(){
         var co = {}; try{ co = JSON.parse(c.dataset.co || '{}'); }catch(e){}
         var ok = !cur || cur in co, im = $('img', c); if(!im.dataset.o) im.dataset.o = im.getAttribute('src');
         c.hidden = !ok; if(ok) n++;
-        var want = cur && co[cur] ? co[cur] : im.dataset.o; if(ok && im.getAttribute('src') !== want) im.src = want;
+        var want = cur && co[cur] ? co[cur] : im.dataset.o; c.classList.toggle('teinte', want !== im.dataset.o); if(ok && im.getAttribute('src') !== want) im.src = want;
       });
       r.hidden = !n; tot += n;
     });
@@ -98,8 +88,8 @@ addEventListener('pageshow', function(){ $$('.pc img').forEach(function(i){ i.st
 
 /* Fiche : photos et coloris */
 (function(){
-  var main = $('.pdp-main img'); if(!main) return; var th = $$('.thumb');
-  function show(src){ main.classList.add('swap'); setTimeout(function(){ main.src = src; main.classList.remove('swap'); }, 160); th.forEach(function(t){ if(t.dataset.src === src) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }); }
+  var main = $('.pdp-main img'); if(!main) return; var th = $$('.thumb'), ini = main.getAttribute('src'), iz = main.parentNode.style.getPropertyValue('--z') || 1;
+  function show(src){ main.classList.add('swap'); setTimeout(function(){ main.src = src; main.parentNode.style.setProperty('--z', src === ini ? iz : 1); main.classList.remove('swap'); }, 160); th.forEach(function(t){ if(t.dataset.src === src) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); }); }
   th.forEach(function(t, i){ if(!i) t.setAttribute('aria-current', 'true'); t.addEventListener('click', function(){ show(t.dataset.src); }); });
   $$('input[name=couleur][data-img]').forEach(function(r){ r.addEventListener('change', function(){ if(r.checked) show(r.dataset.img); }); });
 })();
