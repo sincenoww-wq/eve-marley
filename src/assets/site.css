@@ -84,7 +84,7 @@ section>header h2{font-size:clamp(32px,4.4vw,64px)}section>header p{max-width:46
 
 /* Listes de pièces */
 .tete{padding:clamp(36px,6vw,92px) var(--g) clamp(26px,3vw,44px);display:grid;grid-template-columns:1.2fr 1fr;gap:16px 48px;align-items:end}
-.tete h1{font-size:clamp(46px,8vw,124px);line-height:.96}.tete p{max-width:50ch;color:var(--doux)}
+.tete h1{font-size:clamp(46px,7.2vw,112px);line-height:.98}.tete h1 span{white-space:nowrap}.tete p{max-width:50ch;color:var(--doux)}
 @media(max-width:760px){.tete{grid-template-columns:1fr}}
 .barre{position:sticky;top:var(--h);z-index:20;background:var(--fond);border-block:1px solid var(--filet);padding:0 var(--g)}
 .rail{display:flex;gap:clamp(18px,2.4vw,36px);overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--g)*-1);padding:0 var(--g)}.rail::-webkit-scrollbar{display:none}

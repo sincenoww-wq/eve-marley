@@ -143,7 +143,7 @@ FICHES = {
  'parure-voile-nud': b('Dentelle nue', 'Parure voile à petits nœuds'),
  'ensemble-filet-brode': b('Dentelle nue', 'Parure pétales et voile'),
  'boudoir-parure-dentelle-fee': b('Dentelle nue', 'Parure à bretelles graphiques'),
- 'boudoir-parure-brodee-florale-rose-pale': b('Dentelle nue', 'Parure et ras-de-cou'),
+ 'boudoir-parure-brodee-florale-rose-pale': b('Dentelle nue', 'Parure et ras-de-cou', fit='contain'),
  'ensemble-brode-transparent-noir': b('Dentelle nue', 'Bandeau et culotte à plumetis', desc="Un haut à épaules dénudées et une culotte froncée, dans un voile transparent à plumetis.", details=['Voile à plumetis', 'Épaules dénudées']),
 
  'boudoir-body-floral-transparent-noir': b('Bodies', 'Body harnais à fleurs'),

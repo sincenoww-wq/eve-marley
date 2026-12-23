@@ -204,7 +204,7 @@ def shop():
         body = f"""<body class="p-shop p-rayon">
 {nav('boutique')}
 <main id="contenu">
-  <header class="tete"><h1>{e(titre)}</h1><p>{phrase}</p></header>
+  <header class="tete"><h1>{e(titre).replace('Soutiens-gorge', '<span>Soutiens-gorge</span>')}</h1><p>{phrase}</p></header>
   <div class="barre">{rail(k)}{outils(ps)}</div>
   <section class="rayon" data-rayon="{e(k)}" aria-label="{e(titre)}"><div class="grille">{''.join(card(p, i < 4) for i, p in enumerate(ps))}</div></section>
   <p class="vide" hidden>Aucune pièce de ce rayon n’existe dans cette couleur. <a href="/boutique/">Voir toute la boutique</a></p>

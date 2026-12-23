@@ -78,7 +78,7 @@ var filtre = (function(){
   }
   if(bs.length){
     var q = new URLSearchParams(location.search).get('couleur'); if(q && bs.some(function(b){ return b.dataset.c === q; })) cur = q;
-    bs.forEach(function(b){ b.addEventListener('click', function(){ cur = cur === b.dataset.c ? '' : b.dataset.c; apply(); var u = new URL(location.href); if(cur) u.searchParams.set('couleur', cur); else u.searchParams.delete('couleur'); history.replaceState(null, '', u); }); });
+    bs.forEach(function(b){ b.addEventListener('click', function(){ cur = cur === b.dataset.c ? '' : b.dataset.c; apply(); var u = new URL(location.href); if(cur) u.searchParams.set('couleur', cur); else u.searchParams.delete('couleur'); history.replaceState(null, '', u); var ba = $('.barre'), m = ba.previousElementSibling, y = m.offsetTop + m.offsetHeight - nav.offsetHeight; if(scrollY > y) scrollTo({top:y, behavior:'instant'}); }); });
     apply();
   }
   if(sel){ var g = $('.grille'), base = $$('.pc', g); sel.addEventListener('change', function(){ var l = base.slice(); if(sel.value) l.sort(function(a, b){ return (a.dataset.prix - b.dataset.prix) * (sel.value === 'up' ? 1 : -1); }); l.forEach(function(c){ g.appendChild(c); }); }); }
