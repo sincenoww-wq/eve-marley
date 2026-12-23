@@ -367,7 +367,7 @@ def home():
 
 <section class="rayon coups" aria-labelledby="cp-t"><header><div><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></div><div class="fl"><button type="button" data-d="-1" aria-label="Pièces précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Pièces suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="rail-p">{''.join(card(par[s]) for s in coups)}</div></section>
 
-<section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/champagne-pied.webp" alt="Une femme en pied, en longue nuisette et kimono de satin champagne, près d’un bouquet de fleurs blanches" width="1145" height="1898" loading="lazy"></div>
+<section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/champagne-pied.webp" alt="Une femme en pied, en longue nuisette et kimono de satin champagne, près d’un bouquet de fleurs blanches" width="1500" height="1228" loading="lazy"></div>
   <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/kimonos/">Tous les kimonos</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
 
 <section class="film" data-frames="188" data-d="/film/d/" data-m="/film/m/" aria-label="Le film de la maison">
