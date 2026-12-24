@@ -3,6 +3,8 @@
 Tri des produits : build/curation.py. Fournisseurs, prix et tailles : build/products.json et build/boudoir.json."""
 import os, re, json, html, math, shutil, datetime, hashlib
 from articles import ARTICLES
+import journal_lire
+ARTICLES = journal_lire.lire() + [dict(a) for a in ARTICLES]
 import curation as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +22,7 @@ C.SALONS = [x for x in C.SALONS if any(p['sub'] == x[0] for p in BOUDOIR)]
 ver = lambda p: hashlib.md5(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()[:8]
 CSS_V, JS_V = ver('assets/site.css'), ver('assets/site.js')
 FRAMES = len([f for f in os.listdir(os.path.join(ROOT, 'film', 'd')) if f.endswith('.webp')])
+INDEXNOW = '3589872e641029d91d81f989b5441d3d'  # clé publique IndexNow (Bing, Yandex…), déposée à la racine du site
 SOCIAL = []  # ex. ('Instagram', 'https://www.instagram.com/…') : affiché dans le pied de page dès qu'une adresse existe
 CATS = ['Guides', 'Entretien', 'Matières', 'Savoir-faire', 'Style', 'Cadeaux', 'Féminité']
 RAYON = {r[0]: r for r in C.RAYONS}
@@ -68,7 +71,8 @@ def head(title, desc, path, img='/img/og.jpg', kind='website', extra_ld=None, pr
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="google-site-verification" content="qWZE3GHdAHDHPminFPcayDVQSXEnA8XzDg6QANerptc">
 <meta name="theme-color" content="{theme}">
 <meta property="og:type" content="{kind}">
 <meta property="og:site_name" content="{BRAND}">
@@ -423,12 +427,13 @@ def journal():
 
 def article(a):
     path = f"/journal/{a['slug']}/"
-    others = [x for x in ARTICLES if x['slug'] != a['slug']]
+    k = next(i for i, x in enumerate(ARTICLES) if x['slug'] == a['slug']); others = ARTICLES[k + 1:] + ARTICLES[:k]
     same = [x for x in others if x['cat'] == a['cat']] + [x for x in others if x['cat'] != a['cat']]
     d = datetime.date.fromisoformat(a['date'])
     mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][d.month-1]
     ld = [{"@context": "https://schema.org", "@type": "Article", "headline": a['title'], "description": a['desc'], "image": f"{SITE}/img/{a['img']}.webp", "datePublished": a['date'], "dateModified": a['date'], "inLanguage": "fr-FR", "mainEntityOfPage": SITE + path,
            "author": {"@type": "Organization", "name": f"La Maison {BRAND}", "url": SITE + "/"}, "publisher": {"@type": "Organization", "name": BRAND, "logo": {"@type": "ImageObject", "url": SITE + "/apple-touch-icon.png"}}}, fil(('Accueil', '/'), ('Journal', '/journal/'), (a['title'], path))]
+    if a.get('faq'): ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, r in a['faq']]})
     body = f"""<body class="p-article">
 {nav('journal')}
 <main id="contenu">
@@ -508,7 +513,31 @@ def seo_files():
     urls += [('/mentions-legales/', '0.2', 'yearly'), ('/confidentialite/', '0.2', 'yearly'), ('/cgv/', '0.2', 'yearly')]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{c}</changefreq><priority>{p}</priority></url>\n' for u, p, c in urls)
     write('sitemap.xml', sm + '</urlset>\n')
-    write('_redirects', ''.join(f'/boutique/{x[2]}/ /boutique/ 302\n' for x in RAYONS_VIDES))
+    ici = {p['slug'] for p in SHOP + BOUDOIR}; ouverts = {r[0]: f'/boutique/{r[2]}/' for r in C.RAYONS}
+    def vers(p):
+        if C.DOUBLONS.get(p['slug']) in ici: return f"/produit/{C.DOUBLONS[p['slug']]}/"
+        f = C.FICHES.get(p['slug'], {}); c = f.get('cat', p['cat'])
+        return '/boudoir/' if c == 'Le Boudoir' else ouverts.get(c, '/boutique/')
+    write('_redirects', ''.join(f"/produit/{p['slug']}/ {vers(p)} 301\n" for p in BRUT if p['slug'] not in ici and 'satin-brides' not in p['slug']) + ''.join(f'/boutique/{x[2]}/ /boutique/ 302\n' for x in RAYONS_VIDES))
+    write(f'{INDEXNOW}.txt', INDEXNOW)
+    ray = '\n'.join(f'- [{r[1]}]({SITE}/boutique/{r[2]}/) : {r[3]}' for r in C.RAYONS)
+    art = '\n'.join(f"- [{a['title']}]({SITE}/journal/{a['slug']}/) : {a['desc']}" for a in ARTICLES)
+    write('llms.txt', f"""# {BRAND}
+
+> {BRAND} est une marque française de lingerie en ligne ({SITE}) : ensembles en dentelle et en satin, nuisettes, kimonos, pyjamas, et un espace réservé aux adultes, le Boudoir, avec parures à jarretelles, corsets et tulle brodé. Livraison offerte et suivie, colis neutre. Le paiement en ligne n'est pas encore ouvert : une liste d'attente est proposée.
+
+Contact : {EMAIL}
+
+## Boutique
+{ray}
+- [Le Boudoir]({SITE}/boudoir/) : jarretelles, corsets, tulle brodé et dentelle transparente, pour les adultes.
+
+## Outils
+- [Calculateur de taille de soutien-gorge]({SITE}/guide-des-tailles/) : deux mesures, tailles française et européenne.
+
+## Journal
+{art}
+""")
     write('robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\n\nSitemap: {SITE}/sitemap.xml\n')
 
 if __name__ == '__main__':

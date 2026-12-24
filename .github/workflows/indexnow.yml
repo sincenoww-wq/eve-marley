@@ -1,0 +1,26 @@
+name: Prévenir Bing (IndexNow)
+on:
+  push:
+    branches: [main]
+    paths: ['src/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Attendre la mise en ligne
+        run: sleep 240
+      - name: Envoyer toutes les pages du plan du site
+        run: |
+          KEY=3589872e641029d91d81f989b5441d3d
+          curl -fsS https://evemarly.com/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' > urls.txt
+          echo "$(wc -l < urls.txt) pages"; curl -fsS "https://evemarly.com/$KEY.txt"; echo
+          jq -Rn --arg k "$KEY" '{host:"evemarly.com",key:$k,keyLocation:("https://evemarly.com/"+$k+".txt"),urlList:[inputs]}' urls.txt > corps.json
+          curl -sS -o reponse.txt -w "IndexNow : %{http_code}\\n" -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data @corps.json | tee code.txt; cat reponse.txt
+          grep -Eq '20[02]' code.txt
+      - name: Vérifier que les robots des moteurs et des IA ne sont pas bloqués
+        run: |
+          for a in Googlebot bingbot GPTBot OAI-SearchBot ChatGPT-User PerplexityBot ClaudeBot Google-Extended; do
+            echo "$a : $(curl -s -o /dev/null -w '%{http_code}' -A "Mozilla/5.0 (compatible; $a/1.0)" https://evemarly.com/journal/)"; done

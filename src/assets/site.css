@@ -271,3 +271,4 @@ h1,h2,h3,.pc .t b,.m-t,.pdp-price{font-variation-settings:"opsz" 16}.pc .t b,h3{
 .ouv.sans canvas{display:none}.ouv.sans picture{transition:opacity 1.6s}
 @media(max-width:900px){.p-fiche .fil a+*{margin-left:14px}}
 .va .rv.vu{transition-duration:.6s,.9s}.va .rv.pc.vu .ph{transition-duration:.9s}
+.bref{border-left:3px solid var(--vif);padding:4px 0 4px 20px;font-size:18px;line-height:1.6}.prose td,.prose th{vertical-align:top;min-width:120px}
