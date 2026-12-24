@@ -41,4 +41,7 @@ def lire():
             body = f'<p class="bref"><strong>En bref.</strong> {inl(ls[2][2:])}</p>\n' + bloc(corps) + '<h2>Questions fréquentes</h2>' + ''.join(f'<h3>{inl(q)}</h3><p>{inl(r)}</p>' for q, r in faq)
             mots = len(re.sub(r'<[^>]+>', ' ', body).split())
             out.append(dict(slug=slug, title=titre.replace("'", '’'), desc=ls[1][2:].replace("'", '’'), cat=cat, img='j/' + img, date=DATE, read=max(2, round(mots / 200)), body=body, faq=[(q.replace("'", '’'), re.sub(r'<[^>]+>', '', inl(r))) for q, r in faq], mots=mots))
-    return out
+    # Jamais deux fois la même photo à la suite dans le Journal
+    res = []
+    while out: k = next((i for i, a in enumerate(out) if a['img'] not in [x['img'] for x in res[-3:]]), 0); res.append(out.pop(k))
+    return res

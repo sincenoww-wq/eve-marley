@@ -39,6 +39,7 @@ def T(u, n):
     if 'aliexpress-media.com' not in u: return u
     return f"{u}_{n}x{n}.{'png' if u.lower().endswith('.png') else 'jpg'}"
 def write(path, content):
+    if path.endswith('.html'): content = re.sub(r' ([:?!;»])(?=[\s<])', '\u00a0\\1', content).replace('« ', '«\u00a0')
     full = os.path.join(ROOT, path); os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, 'w', encoding='utf-8') as f: f.write(content)
 
