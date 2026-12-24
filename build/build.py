@@ -345,12 +345,12 @@ def zs(p): return f' style="--z:{p["zoom"]};--o:{p.get("orig", "50% 50%")}"' if 
 
 def home():
     par = {p['slug']: p for p in SHOP + BOUDOIR}
-    vit = [('ensembles', 'ensemble-brode-lavande'), ('nuisettes', 'nuisette-satin-ivoire'), ('pyjamas', 'ensemble-nuit-kimono-4-pieces')]
+    vit = [('ensembles', 'ensemble-brode-lavande'), ('nuisettes', 'nuisette-satin-ivoire'), ('kimonos', 'nuisette-longue-et-deshabille'), ('pyjamas', 'ensemble-nuit-kimono-4-pieces')]
     nom = {r[2]: r[1] for r in C.RAYONS}
     nb = {r: sum(1 for p in SHOP if p['cat'] == k and not p['masque']) for k, _, r, _ in C.RAYONS}
     tuiles = ''.join(f'<li><a class="vt{" on" if i == 0 else ""}" href="/boutique/{r}/"><span class="ph"{zs(par[s])}><img src="{e(T(par[s]["images"][0], 640))}" alt="" {"" if i == 0 else 'loading="lazy" '}decoding="async" referrerpolicy="no-referrer"></span><b>{e(nom[r])}</b><small>{nb[r]} pièce{"s" if nb[r] > 1 else ""}</small></a></li>' for i, (r, s) in enumerate(vit))
-    desh = ['ensemble-nuit-kimono-4-pieces', 'nuisette-satin-ivoire']
-    coups = [p['slug'] for p in SHOP if not p['masque']]
+    desh = ['nuisette-longue-et-deshabille', 'kimono-court-manches-plumes']
+    coups = ['ensemble-satin-lisere-dentelle', 'nuisette-longue-et-deshabille', 'ensemble-corbeille-festons', 'kimono-court-manches-plumes', 'ensemble-satin-corbeille-dentelle', 'nuisette-satin-ivoire', 'parure-dentelle-rose-nude', 'ensemble-nuit-kimono-4-pieces']
     sw = ''.join(f'<li><a href="/boutique/?couleur={k}" {' class="cl"' if k in ('blanc', 'nude', 'rose') else ''} style="--c:{h}">{n}</a></li>' for k, n, h, _ in FAMILLES if any(k in coloris(p) for p in SHOP if not p['masque']))
     posts = ''.join(post_card(a) for a in ARTICLES[:3])
     body = f"""<body class="home">
@@ -373,7 +373,7 @@ def home():
 <section class="rayon coups" aria-labelledby="cp-t"><header><div><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></div><div class="fl"><button type="button" data-d="-1" aria-label="Pièces précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Pièces suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="rail-p">{''.join(card(par[s]) for s in coups)}</div></section>
 
 <section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/champagne-pied.webp" alt="Une femme en pied, en longue nuisette et kimono de satin champagne, près d’un bouquet de fleurs blanches" width="1500" height="1228" loading="lazy"></div>
-  <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/nuisettes/">Toutes les nuisettes</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
+  <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/kimonos/">Tous les déshabillés</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
 
 <section class="film" data-frames="188" data-d="/film/d/" data-m="/film/m/" aria-label="Le film de la maison">
   <div class="film-stage"><canvas aria-hidden="true"></canvas>

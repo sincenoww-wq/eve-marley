@@ -100,6 +100,20 @@ FICHES = {
  'culotte-dentelle-florale': s('Culottes', 'Tanga en dentelle ajourée'),
  'culotte-transparente-taille-haute-blanche': s('Culottes', 'Culotte haute en dentelle', desc="Une taille haute tout en dentelle, douce et festonnée, du L au 2XL."),
 
+ 'ensemble-corbeille-festons': s('Ensembles', 'Ensemble corbeille à festons'),
+ 'ensemble-corbeille-bretelles-noeud': s('Ensembles', 'Ensemble demi-bonnet à petits nœuds'),
+ 'ensemble-dentelle-noeud-demi-bonnet': s('Ensembles', 'Ensemble en dentelle florale'),
+ 'ensemble-dentelle-pigeonnant-uni': s('Ensembles', 'Ensemble tout en dentelle'),
+ 'ensemble-dentelle-bretelles-doubles': s('Ensembles', 'Ensemble à bretelles doubles'),
+ 'brassiere-dentelle-large-bande': s('Ensembles', 'Brassière large et culotte en dentelle'),
+ 'ensemble-satin-lisere-dentelle': s('Ensembles', 'Ensemble en satin, liseré noir'),
+ 'ensemble-satin-corbeille-dentelle': s('Ensembles', 'Ensemble corbeille en satin'),
+ 'ensemble-satin-dentelle-a-cils': s('Ensembles', 'Ensemble satiné à dentelle de cils'),
+ 'ensemble-satin-romance': s('Ensembles', 'Ensemble en satin à fin liseré'),
+ 'ensemble-satine-feuillage': s('Ensembles', 'Ensemble brodé de feuilles'),
+ 'nuisette-longue-et-deshabille': s('Kimonos', 'Longue nuisette et son déshabillé'),
+ 'kimono-court-manches-plumes': s('Kimonos', 'Kimono court à manches de plumes', fit='contain'),
+
  # ---------------- BOUDOIR ----------------
  'boudoir-parure-noire-boucles-dorees': b('Jarretelles', 'Parure à boucles dorées'),
  'boudoir-parure-a-cils-brodee': b('Jarretelles', 'Parure à boucles, dentelle brodée'),
@@ -164,6 +178,20 @@ FICHES = {
  'boudoir-bas-floral-rouge': b('Accessoires', 'Bas à large jarretière fleurie', desc="Des bas transparents terminés par une large bande de dentelle fleurie."),
  'boudoir-bas-transparent-noir': b('Accessoires', 'Bas à bord de dentelle', desc="Des bas transparents à bord de dentelle, en cinq coloris."),
  'string-dentelle-florale': b('Accessoires', 'String en dentelle à brides brillantes', desc="Un string taille basse en dentelle, froncé devant, retenu par deux brides brillantes."),
+ 'boudoir-parure-empiecements-jarretelles': b('Jarretelles', 'Parure brodée à empiècements'),
+ 'boudoir-parure-quatre-pieces-roses': b('Jarretelles', 'Parure quatre pièces à roses'),
+ 'boudoir-corset-volants-romantique': b('Corsets', 'Corset romantique à volants'),
+ 'boudoir-bustier-dentelle-lace': b('Corsets', 'Bustier lacé en dentelle', fit='contain'),
+ 'boudoir-bustier-court-et-string': b('Corsets', 'Bustier court et string'),
+ 'boudoir-parure-fleurs-perlees': b('Tulle brodé', 'Parure voile à fleurs brodées'),
+ 'boudoir-parure-fleurs-pastel': b('Tulle brodé', 'Parure à fleurs pastel'),
+ 'boudoir-parure-triangle-fleurs-relief': b('Tulle brodé', 'Parure triangle à fleurs en relief'),
+ 'boudoir-parure-cils-ultra-fine': b('Dentelle nue', 'Parure à longs cils et tanga'),
+ 'boudoir-parure-liens-et-noeuds': b('Dentelle nue', 'Parure à liens et petits nœuds'),
+ 'boudoir-parure-corbeille-sans-doublure': b('Dentelle nue', 'Parure corbeille sans doublure'),
+ 'boudoir-parure-satin-brides': b('Dentelle nue', 'Parure à brides et dentelle', zoom=1.42, orig='14% 86%'),
+ 'boudoir-body-pigeonnant-noeud': b('Bodies', 'Body à ruban et liens'),
+
 }
 
 # Vocabulaire de la maison
@@ -175,6 +203,14 @@ SELECTION = {
     '1005012218305341', '1005013423864459', '1005013649969502', '1005013650429488', '1005013650583206', '1005013640447192',
     '1005007162390265', '1005010561983893', '1005006960507392', '1005009022033803', '1005012809877861', '1005012499390091',
     '1005009146962362', '1005009147165300', '1005008544807237', '1005007399639551', '1005009384451504', '1005007588927862',
+    # Ajouts du 24 déc. 2026
+    '1005011661725862', '1005009948747136', '1005009269060840', '1005008842715257', '1005008451410512', '1005012817789438',
+    '1005012013816900', '1005010398314084', '1005010744192885', '1005007160410436', '1005005969220668', '1005012453033216',
+    '1005010598200115', '1005007210017051', '1005008966965834', '1005009031839679', '1005008230501152', '1005010282725262',
+    '1005010097890153', '1005008921379300', '1005013467529734', '1005013531681272', '1005009847136074', '1005008557570652',
+    '1005008557376105', '1005013542392948',
+    # Écartés : 1005009853177785 (vendu pour des filles de 9 à 16 ans, ne jamais l'ajouter), 1005013084914423 (même modèle que
+    # 1005008230501152), 1005009844947939 (noté 1/5, « qualité épouvantable »).
     '1005006966337355', '1005008761097830', '1005006565195144', '1005005253761652', '1005012454891234', '1005012513111573',
 }
 
