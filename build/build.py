@@ -80,7 +80,7 @@ def head(title, desc, path, img='/img/og.jpg', kind='website', extra_ld=None, pr
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/antic-didone.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://ae-pic-a1.aliexpress-media.com">
 {preload}<link rel="stylesheet" href="/assets/site.css?v={CSS_V}">
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0], ensure_ascii=False)}</script>
@@ -163,8 +163,10 @@ def card(p, eager=False):
     pr, im, co = sell_price(p['cost']), T(p['images'][0], 640), coloris(p)
     st = f' style="--z:{p["zoom"]};--o:{p.get("orig", "50% 50%")}"' if p.get('zoom') else ''
     dots = ''.join(f'<i style="--c:{h}" title="{n}"></i>' for k, n, h, _ in FAMILLES if k in co) if len(co) > 1 else ''
+    autre = next((u for u in p['images'][1:] if u != p['images'][0]), None)
+    b2 = f'<img class="b" data-src="{e(T(autre, 640))}" alt="" decoding="async" referrerpolicy="no-referrer">' if autre else ''
     return f"""<article class="pc {forme(p)}{' contain' if p.get('fit') == 'contain' else ''}" data-slug="{p['slug']}" data-cat="{e(p['cat'])}" data-sub="{e(p.get('sub', ''))}" data-prix="{pr:.2f}" data-co="{e(json.dumps(co, separators=(',', ':')))}"{' data-m hidden' if p.get('masque') else ''}>
-  <a href="/produit/{p['slug']}/"><span class="ph"{st}><img src="{e(im)}" alt="" {'fetchpriority="high"' if eager else 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer"></span>
+  <a href="/produit/{p['slug']}/"><span class="ph"{st}><img src="{e(im)}" alt="" {'fetchpriority="high"' if eager else 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">{b2}</span>
   <span class="t"><b>{e(p['name'])}</b><span class="prix">{euros(pr)}</span></span></a>
   <span class="dots" aria-hidden="true">{dots}</span>
   <button type="button" class="coeur" aria-pressed="false" aria-label="Garder {e(p['name'])} dans mes envies" data-slug="{p['slug']}" data-name="{e(p['name'])}" data-price="{euros(pr)}" data-img="{e(im)}">{COEUR}</button>
@@ -195,10 +197,10 @@ def shop():
   <header><h2 id="r-{slug}"><a href="/boutique/{slug}/">{e(titre)}</a></h2><p>{phrase}</p></header>
   <div class="grille">{''.join(card(p) for p in ps)}</div>
 </section>"""
-    body = f"""<body class="p-shop">
+    body = f"""<body class="p-shop haut">
 {nav('boutique')}
 <main id="contenu">
-  <header class="tete"><h1>La boutique</h1><p>La lingerie de tous les jours, le satin du soir et de quoi bien dormir. Les transparences et les jarretelles vous attendent au <a href="/boudoir/">Boudoir</a>.</p></header>
+  <header class="tete"><canvas aria-hidden="true"></canvas><h1>La boutique</h1><p>La lingerie de tous les jours, le satin du soir et de quoi bien dormir. Les transparences et les jarretelles vous attendent au <a href="/boudoir/">Boudoir</a>.</p></header>
   <div class="barre">{rail('')}{outils(SHOP, False)}</div>
   {secs}
   <p class="vide" hidden>Aucune pièce de la boutique n’existe dans cette couleur.</p>
@@ -207,10 +209,10 @@ def shop():
     write('boutique/index.html', head(f'Boutique : ensembles, nuisettes et tenues de nuit | {BRAND}', 'La boutique Eve Marly, rayon par rayon : ensemble brodé, nuisettes en satin et dentelle, coffret de nuit avec kimono. Livraison offerte et suivie.', '/boutique/', extra_ld=[itemlist(vis)]) + body + footer())
     for k, titre, slug, phrase in C.RAYONS:
         ps = [p for p in SHOP if p['cat'] == k]
-        body = f"""<body class="p-shop p-rayon">
+        body = f"""<body class="p-shop p-rayon haut">
 {nav('boutique')}
 <main id="contenu">
-  <header class="tete"><h1>{e(titre).replace('Soutiens-gorge', '<span>Soutiens-gorge</span>')}</h1><p>{phrase}</p></header>
+  <header class="tete"><canvas aria-hidden="true"></canvas><h1>{e(titre).replace('Soutiens-gorge', '<span>Soutiens-gorge</span>')}</h1><p>{phrase}</p></header>
   <div class="barre">{rail(k)}{outils(ps)}</div>
   <section class="rayon" data-rayon="{e(k)}" aria-label="{e(titre)}"><div class="grille">{''.join(card(p, i < 4) for i, p in enumerate(ps))}</div></section>
   <p class="vide" hidden>Aucune pièce de ce rayon n’existe dans cette couleur. <a href="/boutique/">Voir toute la boutique</a></p>
@@ -231,7 +233,7 @@ def boudoir():
   <header><h2 id="s-{anchor(k)}">{e(n)}</h2></header>
   <div class="grille">{''.join(card(p) for p in BOUDOIR if p['sub'] == k)}</div>
 </section>""" for k, n in C.SALONS)
-    body = f"""<body class="nuit p-boudoir">
+    body = f"""<body class="nuit p-boudoir haut">
 {nav('boudoir')}
 {AGE_GATE}
 <main id="contenu">
@@ -345,51 +347,56 @@ def zs(p): return f' style="--z:{p["zoom"]};--o:{p.get("orig", "50% 50%")}"' if 
 
 def home():
     par = {p['slug']: p for p in SHOP + BOUDOIR}
-    vit = [('ensembles', 'ensemble-brode-lavande'), ('nuisettes', 'nuisette-satin-ivoire'), ('kimonos', 'nuisette-longue-et-deshabille'), ('pyjamas', 'ensemble-nuit-kimono-4-pieces')]
-    nom = {r[2]: r[1] for r in C.RAYONS}
     nb = {r: sum(1 for p in SHOP if p['cat'] == k and not p['masque']) for k, _, r, _ in C.RAYONS}
-    tuiles = ''.join(f'<li><a class="vt{" on" if i == 0 else ""}" href="/boutique/{r}/"><span class="ph"{zs(par[s])}><img src="{e(T(par[s]["images"][0], 640))}" alt="" {"" if i == 0 else 'loading="lazy" '}decoding="async" referrerpolicy="no-referrer"></span><b>{e(nom[r])}</b><small>{nb[r]} pièce{"s" if nb[r] > 1 else ""}</small></a></li>' for i, (r, s) in enumerate(vit))
+    def ph(slug, n=0): return e(T(par[slug]['images'][n], 960))
+    # (adresse, titre, photo, photo détourée sur fond blanc)
+    pans = [('/boutique/ensembles/', 'Ensembles', ph('ensemble-satin-romance'), 0, 'ensembles'), ('/boutique/nuisettes/', 'Nuisettes', ph('nuisette-satin-ivoire'), 0, 'nuisettes'), ('/boutique/kimonos/', 'Kimonos', ph('nuisette-longue-et-deshabille'), 0, 'kimonos'),
+        ('/boutique/pyjamas/', 'Pyjamas', ph('pyjashort-satin-dentelle-noire'), 1, 'pyjamas'), ('/boudoir/', 'Le Boudoir', '/img/maison/satin-bordeaux.webp', 0, None)]
+    def compte(r): n = nb[r] if r else sum(1 for p in BOUDOIR if not p['masque']); return f"{n} pièce{'s' if n > 1 else ''}" + ('' if r else ', 18 ans et plus')
+    tuiles = ''.join(f'<li style="--i:{i}"{" class=on" if i == 0 else ""}><a class="pn{" plat" if pl else ""}" href="{u}"><img src="{im}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span><b>{t}</b><small>{compte(r)}</small></span></a></li>' for i, (u, t, im, pl, r) in enumerate(pans))
     desh = ['nuisette-longue-et-deshabille', 'kimono-court-manches-plumes']
     coups = ['ensemble-satin-lisere-dentelle', 'nuisette-longue-et-deshabille', 'ensemble-corbeille-festons', 'kimono-court-manches-plumes', 'ensemble-satin-corbeille-dentelle', 'nuisette-satin-ivoire', 'parure-dentelle-rose-nude', 'ensemble-nuit-kimono-4-pieces']
-    sw = ''.join(f'<li><a href="/boutique/?couleur={k}" {' class="cl"' if k in ('blanc', 'nude', 'rose') else ''} style="--c:{h}">{n}</a></li>' for k, n, h, _ in FAMILLES if any(k in coloris(p) for p in SHOP if not p['masque']))
+    tein = [(k, n, h) for k, n, h, _ in FAMILLES if any(k in coloris(p) for p in SHOP if not p['masque'])]
+    tein.sort(key=lambda x: ['rouge', 'rose', 'nude', 'blanc', 'gris', 'bleu', 'violet', 'bordeaux', 'vert', 'noir', 'brun'].index(x[0]))
+    sw = ''.join(f'<button type="button" data-k="{k}" data-n="{n}" style="--c:{h}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{n}"></button>' for i, (k, n, h) in enumerate(tein))
+    lettres = lambda m: ''.join(f'<i style="--i:{i}">{"&nbsp;" if c == " " else c}</i>' for i, c in enumerate(m))
     posts = ''.join(post_card(a) for a in ARTICLES[:3])
-    body = f"""<body class="home">
+    body = f"""<body class="home haut" data-heure="jour">
 {nav()}
 <main id="contenu">
-<section class="jn" aria-label="Du jour à la nuit">
+<section class="ouv" data-h="jour" aria-label="Du jour à la nuit">
   <h1 class="sr">Eve Marly, lingerie du jour à la nuit</h1>
-  <div class="jn-c jn-j"><picture><source media="(max-width:760px)" srcset="/img/maison/jour-pied-m.webp"><img src="/img/maison/jour-pied.webp" alt="Une femme aux longs cheveux châtains, en pied, en longue nuisette et kimono de satin champagne, dans un salon parisien clair" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
-  <div class="jn-c jn-n"><picture><source media="(max-width:760px)" srcset="/img/maison/dentelle-noire-m.webp"><img src="/img/maison/dentelle-noire.webp" alt="Une femme aux cheveux bruns ondulés, en satin noir et dentelle, à la lueur des bougies" width="2200" height="1228" fetchpriority="high"></picture><p class="jn-t" aria-hidden="true"><span><i>Du jour</i></span> <span><i>à la nuit</i></span></p></div>
-  <i class="jn-f" aria-hidden="true"></i>
-  <a class="jn-l j" href="/boutique/"><span class="cle"><em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2.600M12 18.900v2.600M2.500 12h2.600M18.900 12h2.600M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></svg></em>La boutique</span></a>
-  <a class="jn-l n" href="/boudoir/"><span class="cle"><em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></em>Le Boudoir <small>18+</small></span></a>
-</section>
-<section class="vit" aria-labelledby="vit-t"><i class="vit-s" aria-hidden="true"></i>
-  <div><h2 id="vit-t">Par où commencer ?</h2><ul class="vit-l">{tuiles}</ul></div>
+  <picture class="o-j"><img src="/img/maison/champagne-pied.webp" alt="Une femme en pied, en longue nuisette et kimono de satin champagne, dans un salon parisien clair" width="1500" height="1228" fetchpriority="high"></picture>
+  <picture class="o-n"><img src="/img/maison/dentelle-noire.webp" alt="Une femme aux cheveux bruns ondulés, en satin noir et dentelle, à la lueur des bougies" width="2200" height="1228"></picture>
+  <canvas aria-hidden="true"></canvas>
+  <p class="o-t" aria-hidden="true"><span class="a">{lettres('Du jour')}</span><span class="b">{lettres('à la nuit')}</span></p>
+  <div class="o-b"><a class="bt jour" href="/boutique/">La boutique</a><a class="bt noct" href="/boudoir/">Le Boudoir, 18+</a><button type="button" class="o-p" aria-pressed="false" aria-label="Arrêter l’animation"><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button></div>
 </section>
 
-<section class="teintes" aria-labelledby="tei-t"><h2 id="tei-t">Choisir par couleur</h2><ul>{sw}</ul></section>
+<section class="pan" data-h="jour" aria-labelledby="pan-t"><h2 id="pan-t">Que cherchez-vous ?</h2><ul>{tuiles}</ul></section>
 
-<section class="rayon coups" aria-labelledby="cp-t"><header><div><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></div><div class="fl"><button type="button" data-d="-1" aria-label="Pièces précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Pièces suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="rail-p">{''.join(card(par[s]) for s in coups)}</div></section>
+<section class="rayon coups" data-h="poudre" aria-labelledby="cp-t"><header><div><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></div><div class="fl"><button type="button" data-d="-1" aria-label="Pièces précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Pièces suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="rail-p">{''.join(card(par[s]) for s in coups)}</div></section>
 
-<section class="desh" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/champagne-pied.webp" alt="Une femme en pied, en longue nuisette et kimono de satin champagne, près d’un bouquet de fleurs blanches" width="1500" height="1228" loading="lazy"></div>
+<section class="soie" data-h="poudre" aria-labelledby="so-t"><canvas aria-hidden="true"></canvas><div class="s-in"><h2 id="so-t">Choisir par couleur</h2><p class="s-n" aria-live="polite"><i>{tein[0][1]}</i></p><div class="s-b"><div class="s-c" role="group" aria-label="Couleurs">{sw}</div><a class="bt" href="/boutique/?couleur={tein[0][0]}">Voir ces pièces</a></div></div></section>
+
+<section class="desh" data-h="soir" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/champagne-pied.webp" alt="Une femme en pied, en longue nuisette et kimono de satin champagne, près d’un bouquet de fleurs blanches" width="1500" height="1228" loading="lazy"></div>
   <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/kimonos/">Tous les déshabillés</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
 
-<section class="film" data-frames="188" data-d="/film/d/" data-m="/film/m/" aria-label="Le film de la maison">
+<section data-h="nuit" class="film" data-frames="188" data-d="/film/d/" data-m="/film/m/" aria-label="Le film de la maison">
   <div class="film-stage"><canvas aria-hidden="true"></canvas>
     <p class="scene">Un fil d’or.</p><p class="scene">Une lumière de fin de jour.</p><p class="scene">Un salon où l’on s’attarde.</p>
     <a class="film-skip" href="#boudoir">Passer le film</a></div>
 </section>
 
-<section class="porte" id="boudoir" aria-labelledby="po-t"><div class="po-s">
+<section data-h="nuit" class="porte" id="boudoir" aria-labelledby="po-t"><div class="po-s">
   <picture><source media="(min-width:900px)" srcset="/img/maison/satin-bordeaux-l.webp"><img src="/img/maison/satin-bordeaux.webp" alt="Une femme aux cheveux noirs bouclés, en satin bordeaux, boucles d’oreilles en perle" width="1024" height="1024" loading="lazy"></picture>
   <canvas aria-hidden="true"></canvas>
   <div class="po-t"><h2 id="po-t">Le Boudoir</h2><p>Jarretelles, corsets, tulle brodé, dentelle transparente. Pour le reste, il faut passer le rideau.</p><a class="bt plein" href="/boudoir/">Entrer dans le Boudoir, 18+</a></div>
 </div></section>
 
-<section class="mesure" aria-labelledby="me-t"><header><h2 id="me-t">Quelle est votre taille ?</h2><p>Deux mesures au mètre ruban suffisent pour savoir par où commencer.</p></header>{calc()}</section>
+<section data-h="nuit" class="mesure" aria-labelledby="me-t"><header><h2 id="me-t">Quelle est votre taille ?</h2><p>Deux mesures au mètre ruban suffisent pour savoir par où commencer.</p></header>{calc()}</section>
 
-<section class="jrn" aria-labelledby="jr-t"><header><h2 id="jr-t">Le Journal</h2><p><a href="/journal/">Tous les articles</a></p></header><div class="posts">{posts}</div></section>
+<section data-h="nuit" class="jrn" aria-labelledby="jr-t"><header><h2 id="jr-t">Le Journal</h2><p><a href="/journal/">Tous les articles</a></p></header><div class="posts">{posts}</div></section>
 
 <ul class="promesses"><li><b>Livraison offerte</b>Suivie, en 7 à 15 jours ouvrés environ.</li><li><b>Colis discret</b>Neutre, sans le nom de la marque à l’extérieur.</li><li><b>Échange de taille</b>Si la première ne va pas, on en trouve une autre.</li></ul>
 {waitlist()}
