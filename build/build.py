@@ -356,7 +356,7 @@ def home():
     def ph(slug, n=0): return e(T(par[slug]['images'][n], 960))
     # (adresse, titre, photo, photo détourée sur fond blanc)
     pans = [('/boutique/ensembles/', 'Ensembles', ph('ensemble-satin-romance'), 0, 'ensembles'), ('/boutique/nuisettes/', 'Nuisettes', ph('nuisette-satin-ivoire'), 0, 'nuisettes'), ('/boutique/kimonos/', 'Kimonos', ph('nuisette-longue-et-deshabille'), 0, 'kimonos'),
-        ('/boutique/pyjamas/', 'Pyjamas', ph('pyjashort-satin-dentelle-noire'), 1, 'pyjamas'), ('/boudoir/', 'Le Boudoir', '/img/maison/satin-bordeaux.webp', 0, None)]
+        ('/boutique/pyjamas/', 'Pyjamas', ph('caraco-short-satin-dentelle'), 0, 'pyjamas'), ('/boutique/pyjamas-coton/', 'Coton', ph('pyjama-coton-gaufre-fleuri', 1), 0, 'pyjamas-coton'), ('/boudoir/', 'Le Boudoir', '/img/maison/satin-bordeaux.webp', 0, None)]
     def compte(r): n = nb[r] if r else sum(1 for p in BOUDOIR if not p['masque']); return f"{n} pièce{'s' if n > 1 else ''}" + ('' if r else ', 18 ans et plus')
     tuiles = ''.join(f'<li style="--i:{i}"{" class=on" if i == 0 else ""}><a class="pn{" plat" if pl else ""}" href="{u}"><img src="{im}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span><b>{t}</b><small>{compte(r)}</small></span></a></li>' for i, (u, t, im, pl, r) in enumerate(pans))
     desh = ['nuisette-longue-et-deshabille', 'kimono-court-manches-plumes']
@@ -382,7 +382,9 @@ def home():
 
 <section class="rayon coups" data-h="poudre" aria-labelledby="cp-t"><header><div><h2 id="cp-t">Les pièces choisies</h2><p><a href="/boutique/">Voir toute la boutique</a></p></div><div class="fl"><button type="button" data-d="-1" aria-label="Pièces précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-d="1" aria-label="Pièces suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></header><div class="rail-p">{''.join(card(par[s]) for s in coups)}</div></section>
 
-<section class="soie" data-h="poudre" aria-labelledby="so-t"><canvas aria-hidden="true"></canvas><div class="s-in"><h2 id="so-t">Choisir par couleur</h2><p class="s-n" aria-live="polite"><i>{tein[0][1]}</i></p><div class="s-b"><div class="s-c" role="group" aria-label="Couleurs">{sw}</div><a class="bt" href="/boutique/?couleur={tein[0][0]}">Voir ces pièces</a></div></div></section>
+<section class="robe" data-h="poudre" aria-labelledby="so-t"><div class="r-s"><h2 id="so-t">Choisir par couleur</h2><p class="s-n" aria-live="polite"><i>{tein[0][1]}</i></p>
+  <div class="r-c"><canvas aria-hidden="true"></canvas><svg class="patron" viewBox="-60 -70 520 720" aria-hidden="true"></svg></div>
+  <div class="s-b"><div class="s-c" role="group" aria-label="Couleurs">{sw}</div><a class="bt" href="/boutique/?couleur={tein[0][0]}">Voir ces pièces</a></div></div></section>
 
 <section class="desh" data-h="soir" aria-labelledby="de-t"><div class="fx"><img src="/img/maison/champagne-pied.webp" alt="Une femme en pied, en longue nuisette et kimono de satin champagne, près d’un bouquet de fleurs blanches" width="1500" height="1228" loading="lazy"></div>
   <div class="rayon"><header><h2 id="de-t">L’heure du déshabillé</h2><p>Pour le café du matin et la fin de soirée. <a href="/boutique/kimonos/">Tous les déshabillés</a></p></header><div class="grille">{''.join(card(par[s]) for s in desh)}</div></div></section>
