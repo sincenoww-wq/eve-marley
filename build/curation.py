@@ -15,7 +15,8 @@ RAYONS = [
     ('Bodies', 'Bodies', 'bodies', "Doublés de voile chair, ils se portent aussi en haut."),
     ('Nuisettes', 'Nuisettes et robes de nuit', 'nuisettes', "Courtes, longues ou façon chemise, en satin et en dentelle."),
     ('Kimonos', 'Kimonos et déshabillés', 'kimonos', "Satin fluide, à nouer court ou à laisser tomber jusqu’aux chevilles."),
-    ('Pyjamas', 'Pyjamas et coffrets', 'pyjamas', "Caraco et culotte flottante, ou l’ensemble de nuit complet avec son kimono."),
+    ('Pyjamas', 'Pyjamas en satin et coffrets', 'pyjamas', "Caraco et short, pantalon fluide, ou l’ensemble de nuit complet avec son kimono."),
+    ('Pyjamas coton', 'Pyjamas coton et velours', 'pyjamas-coton', "Coton gaufré, rayures, vichy et velours : de quoi dormir tard et petit-déjeuner longtemps."),
     ('Culottes', 'Culottes', 'culottes', "À l’unité, pour compléter un tiroir."),
 ]
 # Rayons du Boudoir
@@ -114,7 +115,32 @@ FICHES = {
  'nuisette-longue-et-deshabille': s('Kimonos', 'Longue nuisette et son déshabillé'),
  'kimono-court-manches-plumes': s('Kimonos', 'Kimono court à manches de plumes', fit='contain'),
 
+ # Ajouts du 29 déc. 2026
+ 'ensemble-satin-corbeille-string': s('Ensembles', 'Ensemble corbeille et string en satin'),
+ 'ensemble-triangle-dentelle-sans-armatures': s('Ensembles', 'Brassière triangle et culotte en dentelle'),
+ 'ensemble-coton-sans-armatures': s('Ensembles', 'Ensemble doux sans armatures'),
+ 'string-dentelle-a-cils': s('Culottes', 'String en dentelle à cils'),
+ 'lot-4-strings-coton': s('Culottes', 'Quatre strings en coton côtelé'),
+ 'nuisette-longue-kimono-satin': s('Kimonos', 'Nuisette longue et son kimono'),
+ 'kimono-satin-manches-plumes': s('Kimonos', 'Kimono à grandes manches de plumes'),
+ 'caraco-short-satin-dentelle': s('Pyjamas', 'Caraco et short, dentelle festonnée'),
+ 'caraco-short-satin-dentelle-blanche': s('Pyjamas', 'Caraco et short, dentelle claire'),
+ 'pyjama-short-satin-noeud': s('Pyjamas', 'Caraco à petit nœud et short'),
+ 'pyjama-satin-blanc-pantalon-large': s('Pyjamas', 'Caraco et pantalon large en satin'),
+ 'pyjama-satin-haut-noue-pantalon': s('Pyjamas', 'Haut noué et pantalon en satin'),
+ 'coffret-nuit-satin-5-pieces': s('Pyjamas', 'Coffret nuit 5 pièces en satin', orig='50% 50%'),
+ 'pyjama-coton-gaufre-fleuri': s('Pyjamas coton', 'Pyjama chemise en coton fleuri'),
+ 'pyjama-chemise-raye-bleu': s('Pyjamas coton', 'Pyjama chemise rayé bleu', zoom=1.08, orig='50% 60%'),
+ 'pyjama-velours-3-pieces': s('Pyjamas coton', 'Pyjama en velours, trois pièces'),
+ 'pyjama-long-ruban-dentelle': s('Pyjamas coton', 'Pyjama long à ruban et dentelle'),
+ 'pyjama-court-raye-coton': s('Pyjamas coton', 'Pyjama court en coton, col chemise'),
+ 'pyjama-court-grand-col': s('Pyjamas coton', 'Pyjama court à grand col'),
+ 'pyjama-court-vichy': s('Pyjamas coton', 'Pyjama court en vichy'),
+ 'pyjama-court-cerises': s('Pyjamas coton', 'Haut à volants et short à cerises', zoom=1.08, orig='50% 60%'),
+ 'babydoll-raye-short': s('Pyjamas coton', 'Caraco évasé et short à rayures'),
+
  # ---------------- BOUDOIR ----------------
+ 'boudoir-body-liens-croises': b('Bodies', 'Body à liens croisés'),
  'boudoir-parure-noire-boucles-dorees': b('Jarretelles', 'Parure à boucles dorées'),
  'boudoir-parure-a-cils-brodee': b('Jarretelles', 'Parure à boucles, dentelle brodée'),
  'parure-porte-jarretelles-dentelle-noire': b('Jarretelles', 'Parure à boucles, culotte et porte-jarretelles', desc="Soutien-gorge, culotte et porte-jarretelles assortis, dans une dentelle aux transparences travaillées."),
@@ -209,6 +235,13 @@ SELECTION = {
     '1005010598200115', '1005007210017051', '1005008966965834', '1005009031839679', '1005008230501152', '1005010282725262',
     '1005010097890153', '1005008921379300', '1005013467529734', '1005013531681272', '1005009847136074',
     '1005008557376105', '1005013542392948',
+    # Ajouts du 29 déc. 2026 (liste « EVE MARLY 3 »)
+    '1005002565785929', '1005005509740085', '1005012646936320', '1005013157007499', '1005010429332928', '1005011531078183',
+    '1005011941710861', '1005010569830416', '1005010634239085', '1005009015224155', '1005002085979062', '1005012398048718',
+    '1005010392521736', '1005013410992906', '1005006224751741', '1005013110946821', '1005012748715752', '1005012202308027',
+    '1005013674552338', '1005012749156841', '1005008114546419', '32993552143', '4000390748039',
+    # Écartés le 29 déc. : 1005013217371978, 1005013183457462 et 1005008718230710 (lingerie « style Lolita » vendue pour des filles,
+    # ne jamais les ajouter) ; 1005005278104225 (épuisé, sauf 70B noir et rose).
     # En attente : 1005008557570652 (fiche prête, mais « Chanel » se lit sur toutes les photos : il faut d'autres photos).
     # Écartés : 1005009853177785 (vendu pour des filles de 9 à 16 ans, ne jamais l'ajouter), 1005013084914423 (même modèle que
     # 1005008230501152), 1005009844947939 (noté 1/5, « qualité épouvantable »).

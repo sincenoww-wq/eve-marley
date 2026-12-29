@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Lit build/journal/*.txt (écriture simplifiée) et renvoie les articles au format de articles.py.
-=== adresse | titre | rubrique | image   > description   ! réponse courte   ## titre   ### sous-titre   - liste   1. étapes   | tableau |   ?? question"""
+=== adresse | titre | rubrique | image   > description   ! réponse courte   ## titre   ### sous-titre   - liste   1. étapes   | tableau |   ?? question
+Une première ligne « date: AAAA-MM-JJ » donne la date des articles du fichier ; les plus récents passent devant."""
 import glob, html, os, re
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'journal')
 DATE = '2026-12-24'
@@ -28,9 +29,12 @@ def bloc(ls):
         i += 1
     return '\n'.join(o)
 def lire():
-    out = []
+    out = []; lus = []
     for f in sorted(glob.glob(os.path.join(D, '*.txt'))):
-        for part in re.split(r'^=== ', open(f, encoding='utf-8').read(), flags=re.M)[1:]:
+        t = open(f, encoding='utf-8').read(); m = re.match(r'date: (\S+)', t); lus.append((m.group(1) if m else DATE, t))
+    lus.sort(key=lambda x: x[0], reverse=True)
+    for jour, t in lus:
+        for part in re.split(r'^=== ', t, flags=re.M)[1:]:
             ls = [x.rstrip() for x in part.split('\n') if x.strip()]
             slug, titre, cat, img = [x.strip() for x in ls[0].split(' | ')]
             assert ls[1][0] == '>' and ls[2][0] == '!', slug
@@ -40,7 +44,7 @@ def lire():
                 else: corps.append(ls[k]); k += 1
             body = f'<p class="bref"><strong>En bref.</strong> {inl(ls[2][2:])}</p>\n' + bloc(corps) + '<h2>Questions fréquentes</h2>' + ''.join(f'<h3>{inl(q)}</h3><p>{inl(r)}</p>' for q, r in faq)
             mots = len(re.sub(r'<[^>]+>', ' ', body).split())
-            out.append(dict(slug=slug, title=titre.replace("'", '’'), desc=ls[1][2:].replace("'", '’'), cat=cat, img='j/' + img, date=DATE, read=max(2, round(mots / 200)), body=body, faq=[(q.replace("'", '’'), re.sub(r'<[^>]+>', '', inl(r))) for q, r in faq], mots=mots))
+            out.append(dict(slug=slug, title=titre.replace("'", '’'), desc=ls[1][2:].replace("'", '’'), cat=cat, img='j/' + img, date=jour, read=max(2, round(mots / 200)), body=body, faq=[(q.replace("'", '’'), re.sub(r'<[^>]+>', '', inl(r))) for q, r in faq], mots=mots))
     # Jamais deux fois la même photo à la suite dans le Journal
     res = []
     while out: k = next((i for i, a in enumerate(out) if a['img'] not in [x['img'] for x in res[-3:]]), 0); res.append(out.pop(k))

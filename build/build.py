@@ -10,7 +10,7 @@ import curation as C
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', 'src')
 SITE, BRAND, EMAIL = 'https://evemarly.com', 'Eve Marly', 'contact@evemarly.com'
-TODAY = datetime.date(2026, 12, 23).isoformat()
+TODAY = datetime.date(2026, 12, 29).isoformat()
 COEF = 2.5
 load = lambda n: json.load(open(os.path.join(HERE, n), encoding='utf-8'))
 BRUT = load('products.json') + load('boudoir.json')
@@ -44,16 +44,16 @@ def write(path, content):
     with open(full, 'w', encoding='utf-8') as f: f.write(content)
 
 # ---------- Couleurs ----------
-FAMILLES = [('noir', 'Noir', '#17130f', ['Noir']), ('blanc', 'Blanc', '#ffffff', ['Blanc', 'Ivoire']), ('nude', 'Nude', '#dcb898', ['Beige', 'Nude', 'Champagne', 'Doré', 'Abricot']),
+FAMILLES = [('noir', 'Noir', '#17130f', ['Noir']), ('blanc', 'Blanc', '#ffffff', ['Blanc', 'Ivoire', 'Crème']), ('jaune', 'Jaune', '#ecd07a', ['Jaune', 'Jaune pâle']), ('nude', 'Nude', '#dcb898', ['Beige', 'Nude', 'Champagne', 'Doré', 'Abricot']),
     ('rose', 'Rose', '#ee9db4', ['Rose', 'Rose pâle', 'Fuchsia', 'Corail']), ('rouge', 'Rouge', '#c8102e', ['Rouge', 'Framboise']), ('bordeaux', 'Bordeaux', '#6d1029', ['Bordeaux']),
-    ('violet', 'Violet', '#8a6bb0', ['Violet', 'Lavande']), ('bleu', 'Bleu', '#3b62a0', ['Bleu', 'Bleu ciel', 'Bleu nuit', 'Bleu roi']), ('vert', 'Vert', '#1f5c48', ['Vert', 'Vert émeraude', 'Kaki', 'Turquoise']),
+    ('violet', 'Violet', '#8a6bb0', ['Violet', 'Lavande']), ('bleu', 'Bleu', '#3b62a0', ['Bleu', 'Bleu ciel', 'Bleu nuit', 'Bleu roi', 'Bleu gris']), ('vert', 'Vert', '#1f5c48', ['Vert', 'Vert émeraude', 'Kaki', 'Turquoise']),
     ('brun', 'Brun', '#5d3524', ['Brun', 'Café']), ('gris', 'Gris', '#94949c', ['Gris', 'Gris perle'])]
 FAM = {n: k for k, _, _, ns in FAMILLES for n in ns}
 def coloris(p):
     out = {}
     for c in p.get('colors', []):
         n, im = (c, '') if isinstance(c, str) else (c['n'], c.get('img', ''))
-        k = FAM.get(re.sub(r' \d+$', '', n))
+        k = FAM.get(re.sub(r' (\d+|à .+)$', '', n))
         if k and k not in out: out[k] = T(im, 640) if im else ''
     return out
 
@@ -162,7 +162,7 @@ def footer():
 
 # ---------- Cartes produit ----------
 def forme(p):
-    return 'haut' if p['cat'] in ('Nuisettes', 'Kimonos', 'Pyjamas') or p.get('sub') in ('Jarretelles', 'Corsets', 'Bodies', 'Nuits') and p['cat'] == 'Le Boudoir' else 'carre'
+    return 'haut' if p['cat'] in ('Nuisettes', 'Kimonos', 'Pyjamas', 'Pyjamas coton') or p.get('sub') in ('Jarretelles', 'Corsets', 'Bodies', 'Nuits') and p['cat'] == 'Le Boudoir' else 'carre'
 
 def card(p, eager=False):
     pr, im, co = sell_price(p['cost']), T(p['images'][0], 640), coloris(p)
@@ -211,7 +211,7 @@ def shop():
   <p class="vide" hidden>Aucune pièce de la boutique n’existe dans cette couleur.</p>
 </main>
 """
-    write('boutique/index.html', head(f'Boutique : ensembles, nuisettes et tenues de nuit | {BRAND}', 'La boutique Eve Marly, rayon par rayon : ensemble brodé, nuisettes en satin et dentelle, coffret de nuit avec kimono. Livraison offerte et suivie.', '/boutique/', extra_ld=[itemlist(vis)]) + body + footer())
+    write('boutique/index.html', head(f'Boutique : ensembles, nuisettes et tenues de nuit | {BRAND}', 'La boutique Eve Marly, rayon par rayon : ensembles en dentelle et en satin, nuisettes, kimonos, pyjamas en satin, en coton et en velours. Livraison offerte.', '/boutique/', extra_ld=[itemlist(vis)]) + body + footer())
     for k, titre, slug, phrase in C.RAYONS:
         ps = [p for p in SHOP if p['cat'] == k]
         body = f"""<body class="p-shop p-rayon haut">
@@ -279,7 +279,7 @@ def pdp(p, tpl=False):
         fam = [x for x in (BOUDOIR if bd else SHOP) if x['cat'] == p['cat'] and x.get('sub') == p.get('sub') and (not x['masque'] or x is p)]
         i = fam.index(p); near = sorted((x for x in fam if x is not p), key=lambda x: abs(fam.index(x) - i))[:4]
         rel_html = f'<section class="rayon proches" aria-labelledby="rel-t"><header><h2 id="rel-t">Dans le même esprit</h2></header><div class="grille">{"".join(card(x) for x in near)}</div></section>' if near else ''
-    ld = [{"@context": "https://schema.org", "@type": "Product", "name": '%%NAME%%' if tpl else p['name'], "image": ['%%IMG0%%'] if tpl else im, "description": '%%DESC%%' if tpl else p['desc'], "brand": {"@type": "Brand", "name": BRAND},
+    ld = [{"@context": "https://schema.org", "@type": "Product", "name": '%%NAME%%' if tpl else p['name'], "image": ['%%IMG0%%'] if tpl else [u if u.startswith('http') else SITE + u for u in im], "description": '%%DESC%%' if tpl else p['desc'], "brand": {"@type": "Brand", "name": BRAND},
            "offers": {"@type": "Offer", "price": prixn, "priceCurrency": "EUR", "availability": "https://schema.org/PreOrder", "url": SITE + path}}, fil(*crumbs_ld)]
     st = f' style="--z:{p["zoom"]};--o:{p.get("orig", "50% 50%")}"' if p.get('zoom') else ''
     body = f"""<body class="p-fiche{' nuit' if bd else ''}">
@@ -360,9 +360,9 @@ def home():
     def compte(r): n = nb[r] if r else sum(1 for p in BOUDOIR if not p['masque']); return f"{n} pièce{'s' if n > 1 else ''}" + ('' if r else ', 18 ans et plus')
     tuiles = ''.join(f'<li style="--i:{i}"{" class=on" if i == 0 else ""}><a class="pn{" plat" if pl else ""}" href="{u}"><img src="{im}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span><b>{t}</b><small>{compte(r)}</small></span></a></li>' for i, (u, t, im, pl, r) in enumerate(pans))
     desh = ['nuisette-longue-et-deshabille', 'kimono-court-manches-plumes']
-    coups = ['ensemble-satin-lisere-dentelle', 'nuisette-longue-et-deshabille', 'ensemble-corbeille-festons', 'kimono-court-manches-plumes', 'ensemble-satin-corbeille-dentelle', 'nuisette-satin-ivoire', 'parure-dentelle-rose-nude', 'ensemble-nuit-kimono-4-pieces']
+    coups = ['ensemble-satin-lisere-dentelle', 'nuisette-longue-et-deshabille', 'ensemble-corbeille-festons', 'caraco-short-satin-dentelle', 'kimono-satin-manches-plumes', 'pyjama-coton-gaufre-fleuri', 'ensemble-satin-corbeille-dentelle', 'nuisette-satin-ivoire', 'parure-dentelle-rose-nude', 'ensemble-nuit-kimono-4-pieces']
     tein = [(k, n, h) for k, n, h, _ in FAMILLES if any(k in coloris(p) for p in SHOP if not p['masque'])]
-    tein.sort(key=lambda x: ['rouge', 'rose', 'nude', 'blanc', 'gris', 'bleu', 'violet', 'bordeaux', 'vert', 'noir', 'brun'].index(x[0]))
+    tein.sort(key=lambda x: ['rouge', 'rose', 'nude', 'jaune', 'blanc', 'gris', 'bleu', 'violet', 'bordeaux', 'vert', 'noir', 'brun'].index(x[0]))
     sw = ''.join(f'<button type="button" data-k="{k}" data-n="{n}" style="--c:{h}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{n}"></button>' for i, (k, n, h) in enumerate(tein))
     lettres = lambda m: ''.join(f'<i style="--i:{i}">{"&nbsp;" if c == " " else c}</i>' for i, c in enumerate(m))
     posts = ''.join(post_card(a) for a in ARTICLES[:3])

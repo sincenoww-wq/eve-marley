@@ -37,7 +37,7 @@
 /produit/body-dentelle-ete/ /boutique/ 301
 /produit/body-dos-nu-empiecements/ /boutique/ 301
 /produit/nuisette-satin-emeraude/ /boutique/nuisettes/ 301
-/produit/culotte-dentelle-florale/ /boutique/ 301
+/produit/culotte-dentelle-florale/ /boutique/culottes/ 301
 /produit/pyjashort-satin-dentelle/ /boutique/pyjamas/ 301
 /produit/pyjashort-satine/ /boutique/pyjamas/ 301
 /produit/ensemble-sans-couture-brode/ /boutique/ensembles/ 301
@@ -47,7 +47,7 @@
 /produit/parure-satin-cafe/ /boudoir/ 301
 /produit/body-transparent-noir/ /boutique/ 301
 /produit/body-transparent-manches-longues-bleu-nuit/ /boutique/ 301
-/produit/culotte-transparente-taille-haute-blanche/ /boutique/ 301
+/produit/culotte-transparente-taille-haute-blanche/ /boutique/culottes/ 301
 /produit/ensemble-brode-rouge/ /boudoir/ 301
 /produit/ensemble-dentelle-noir/ /boudoir/ 301
 /produit/ensemble-brode-transparent-noir/ /boudoir/ 301
@@ -97,4 +97,3 @@
 /produit/boudoir-nuisette-transparente-bordeaux/ /boudoir/ 301
 /boutique/soutiens-gorge/ /boutique/ 302
 /boutique/bodies/ /boutique/ 302
-/boutique/culottes/ /boutique/ 302

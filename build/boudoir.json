@@ -2061,5 +2061,57 @@
   "supplier_url": "https://fr.aliexpress.com/item/1005009031839679.html",
   "sub": "",
   "boudoir": true
+ },
+ {
+  "slug": "boudoir-body-liens-croises",
+  "name": "",
+  "cat": "Le Boudoir",
+  "cost": 17.79,
+  "images": [
+   "/img/p/body-liens-noir.webp",
+   "https://ae-pic-a1.aliexpress-media.com/kf/H2c97f497ef794aca8fd1b5d072b66d9a5.jpg",
+   "https://ae-pic-a1.aliexpress-media.com/kf/H146a74549d0f4e9b873a2b84b9174df3Y.jpg",
+   "https://ae-pic-a1.aliexpress-media.com/kf/H7263bfa067b54dac8dba13d15190ba79L.jpg"
+  ],
+  "colors": [
+   {
+    "n": "Noir",
+    "img": "/img/p/body-liens-noir.webp"
+   },
+   {
+    "n": "Rouge",
+    "img": "/img/p/body-liens-rouge.webp"
+   },
+   {
+    "n": "Blanc",
+    "img": "/img/p/body-liens-blanc.webp"
+   },
+   {
+    "n": "Bleu nuit",
+    "img": "/img/p/body-liens-bleu.webp"
+   }
+  ],
+  "sizes": [
+   "70B",
+   "70C",
+   "75B",
+   "75C",
+   "75D",
+   "80B",
+   "80C",
+   "80D",
+   "85B",
+   "85C",
+   "85D"
+  ],
+  "desc": "Des bonnets de dentelle, des liens croisés au décolleté et un voile transparent jusqu’aux hanches. Il se porte aussi avec un jean.",
+  "details": [
+   "Voile et dentelle",
+   "Taillé par bonnets",
+   "Bleu nuit à partir du 75B"
+  ],
+  "supplier_url": "https://fr.aliexpress.com/item/1005002565785929.html",
+  "sub": "",
+  "boudoir": true
  }
 ]

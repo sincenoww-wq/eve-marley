@@ -19,6 +19,6 @@ Chaque produit est une entrée de `build/products.json` :
 
 - `cost` = prix fournisseur + livraison vers la France, en euros.
 - Prix de vente calculé automatiquement : coût × 2,5, arrondi à x,90 €.
-- `cat` : Ensembles, Soutiens-gorge, Bodies, Nuisettes, Kimonos, Culottes, Pyjamas.
+- `cat` : Ensembles, Soutiens-gorge, Bodies, Nuisettes, Kimonos, Culottes, Pyjamas (satin), Pyjamas coton (coton et velours).
 - `supplier_url` n'est jamais publié sur le site.
 - Puis : `python3 build/build.py`, commit, push. La page /boutique/ et les fiches /produit/… apparaissent automatiquement.
